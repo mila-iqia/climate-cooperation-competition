@@ -2,7 +2,7 @@
 
 Run with the rice_jax environment, from the repository root:
 
-    uv run --project rice_jax python tests/equivalence_tests/generate_goldens.py [case ...]
+    uv run --project refactored_out/rice_jax python tests/equivalence_tests/generate_goldens.py [case ...]
 
 Without arguments all cases in `_equivalence.CASES` are (re)generated. Only regenerate
 deliberately: the goldens are the reference rice_n has to match.

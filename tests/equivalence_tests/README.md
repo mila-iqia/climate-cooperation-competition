@@ -1,13 +1,13 @@
 # Equivalence tests: rice_jax → rice_n (temporary)
 
 These tests check that the new `rice_n` package reproduces `rice_jax`, as it is on the `Refactor`
-branch (commit 0067a35). **Delete this whole folder together with `rice_jax/`**, and also delete the
+branch (commit 0067a35). **Delete this whole folder together with `refactored_out/rice_jax/`**, and also delete the
 `[tool.uv] constraint-dependencies` jax pin in the root `pyproject.toml`.
 
 | File | Purpose |
 |------|---------|
 | `_equivalence.py` | Case list (`CASES`), policies, `rollout`, golden IO, and the adapters for both implementations |
-| `generate_goldens.py` | Records the rice_jax trajectories into `goldens/*.npz` (≈1 MB, committed) |
+| `generate_goldens.py` | Records the rice_jax trajectories into `goldens/*.npz` |
 | `test_equivalence.py` | Replays the recorded actions and compares state, rewards, observations, action masks and done flags at every step |
 | `conftest.py` | Pins jax to CPU before anything imports it |
 
@@ -16,10 +16,10 @@ branch (commit 0067a35). **Delete this whole folder together with `rice_jax/`**,
 uv run pytest tests/equivalence_tests
 
 # Self-check of the harness: rice_jax must reproduce its own goldens bit-exactly
-RICE_EQUIV_IMPL=rice_jax uv run --project rice_jax pytest tests/equivalence_tests
+RICE_EQUIV_IMPL=rice_jax uv run --project refactored_out/rice_jax python -m pytest tests/equivalence_tests
 
 # Regenerate (deliberately!) with rice_jax
-uv run --project rice_jax python tests/equivalence_tests/generate_goldens.py [case ...]
+uv run --project refactored_out/rice_jax python tests/equivalence_tests/generate_goldens.py [case ...]
 ```
 
 ## Notes
@@ -34,10 +34,12 @@ uv run --project rice_jax python tests/equivalence_tests/generate_goldens.py [ca
   into rice_n parts and wrappers. All compatibility code lives there, so rice_n itself carries none.
   Entries that are constant in rice_jax (e.g. the negotiation state when negotiation is off) are filled in
   by the adapter.
-- **Known gaps (bugs in rice_jax, see `PENDING_FIXES.md`):**
+- **Known gaps (bugs in rice_jax, see `PENDING_FOR_REFACTOR.md`):**
   - `relative_reward_mode=True` crashes at construction, so it isn't covered.
   - FaIR breaks down at the end of the episode, so those cases keep only the first 18 steps.
   - `OptimalMitigation` does nothing, so there is nothing to compare; rice_n does what it was meant to do.
   - `BasicClubTariffAmbitionFixedSavings` lacks the physical limit on exports in its action masks, so
     those masks are not compared for that case.
-- MRIO is not covered yet.
+- **MRIO** (`_mrio.py`): needs the EORA tables in `refactored_out/csv_asset/mrio/`, and is skipped without them.
+  Its goldens hold some of that data, so they are not in git: record them with `generate_goldens.py`.
+  rice_jax mixes up the sectors (`PENDING_FOR_REFACTOR.md` D7); `scrambled_data` does the same, only for these tests.

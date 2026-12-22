@@ -1,4 +1,4 @@
-"""`rice_n.experiment` and `main.py`; needs the `train` extra."""
+"""`rice_n.experiment` and `main.py`; training and plots."""
 
 import dataclasses
 import importlib.util

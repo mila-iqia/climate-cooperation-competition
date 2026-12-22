@@ -21,6 +21,7 @@ dependencies = [
 
 [project.optional-dependencies]
 cuda = ["jax[cuda13]>=0.10.2"]
+mrio = ["pandas>=2.2", "pyarrow>=18.0"]
 
 [dependency-groups]
 dev = ["pytest>=9.0"]

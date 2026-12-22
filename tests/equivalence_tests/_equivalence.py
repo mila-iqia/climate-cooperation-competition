@@ -1,7 +1,7 @@
 """Shared machinery for the rice_jax -> rice_n equivalence tests.
 
 Everything in this folder is temporary: it exists to show that `rice_n` reproduces
-`rice_jax` (as on the `Refactor` branch) and is deleted together with `rice_jax/`.
+`rice_jax` (as on the `Refactor` branch) and is deleted together with `refactored_out/rice_jax/`.
 
 The flow:
   1. `generate_goldens.py` runs each case in `CASES` with **rice_jax** and writes the full
@@ -38,6 +38,7 @@ os.environ.setdefault("JAX_PLATFORMS", "cpu")
 
 import jax
 import jax.numpy as jnp
+import _mrio
 import numpy as np
 
 GOLDEN_DIR = Path(__file__).parent / "goldens"
@@ -80,7 +81,7 @@ CASES: list[Case] = [
     # Climate model variants
     # FaIR: the alpha root finder breaks down in the last steps on this branch (depending
     # on the trajectory it raises "root is not contained in [lower, upper]" or the
-    # temperature becomes NaN), see PENDING_FIXES.md 1.3. Only the first 18 steps are kept.
+    # temperature becomes NaN), see PENDING_FOR_REFACTOR.md A5. Only the first 18 steps are kept.
     Case("fair_3_random", 3, {"carbon_model": "FaIR", "temperature_calibration": "FaIR"}, num_steps=18),
     Case("fair_3_fixed", 3, {"carbon_model": "FaIR", "temperature_calibration": "FaIR"}, policy="fixed", num_steps=18),
     Case("dfair_7_random", 7, {"carbon_model": "DFaIR", "temperature_calibration": "DFaIR"}),
@@ -112,10 +113,16 @@ CASES: list[Case] = [
     Case("ambition_7_random", 7, {"negotiation_on": True, "action_window_size": 1}, scenario="BasicClubTariffAmbition"),
     Case("ambition_fixed_savings_3_random", 3, {"negotiation_on": True}, scenario="BasicClubTariffAmbitionFixedSavings"),
     # NOTE: OptimalMitigation is not covered: it does nothing in rice_jax
-    # (PENDING_FIXES.md 4.1).
+    # (PENDING_FOR_REFACTOR.md D2).
     # NOTE: relative_reward_mode=True is not covered: it crashes at construction in
-    # rice_jax (PENDING_FIXES.md 1.1).
+    # rice_jax (PENDING_FOR_REFACTOR.md D1).
 ]
+
+if _mrio.TABLES.exists():
+    CASES += [
+        Case(f"mrio_{name}", 9, kwargs, seed=seed, scenario=scenario)
+        for name, (scenario, kwargs, seed) in _mrio.SPECS.items()
+    ]
 
 CASES_BY_NAME = {c.name: c for c in CASES}
 assert len(CASES_BY_NAME) == len(CASES), "duplicate case names"
@@ -179,11 +186,14 @@ def _rice_jax_adapter(case: Case) -> Adapter:
     except ImportError as e:
         raise AdapterNotAvailable(f"rice_jax not importable: {e}") from e
 
-    env = getattr(scenarios, case.scenario)(
-        region_params=load_region_yamls(case.num_regions),
-        num_regions=case.num_regions,
-        **case.env_kwargs,
-    )
+    if case.name.startswith("mrio_"):
+        env = _mrio.build_rice_jax(case)
+    else:
+        env = getattr(scenarios, case.scenario)(
+            region_params=load_region_yamls(case.num_regions),
+            num_regions=case.num_regions,
+            **case.env_kwargs,
+        )
     key = jax.random.PRNGKey(case.seed)  # Rice is deterministic; the key is unused
 
     def reset():
@@ -261,7 +271,8 @@ def _build_rice_n(case: Case):
 
 
 def _rice_n_adapter(case: Case) -> Adapter:
-    env = _build_rice_n(case)
+    is_mrio = case.name.startswith("mrio_")
+    env = _mrio.build_rice_n(case) if is_mrio else _build_rice_n(case)
     key = jax.random.PRNGKey(case.seed)
 
     # Entries that rice_jax always has: never updated by its base model, and
@@ -286,9 +297,28 @@ def _rice_n_adapter(case: Case) -> Adapter:
         return obs, rewards, terminated, truncated, state
 
     def state_dict(state):
-        return constant | {k: np.asarray(v) for k, v in state.items()}
+        extra = _mrio.rice_jax_state(env, state) if is_mrio else {}
+        return constant | extra | {k: np.asarray(v) for k, v in state.items()}
 
-    return Adapter(reset, step, state_dict, _jym_obs_dict)
+    if not is_mrio:
+        return Adapter(reset, step, state_dict, _jym_obs_dict)
+
+    def reset_with_state():
+        obs, state = reset()
+        return (obs, state), state
+
+    def step_with_state(state, actions):
+        obs, *rest, state = step(state, actions)
+        return (obs, state), *rest, state
+
+    def obs_dict(obs_and_state):
+        obs, state = obs_and_state
+        return {
+            agent: (_mrio.rice_jax_observation(env, state, vector), masks)
+            for agent, (vector, masks) in _jym_obs_dict(obs).items()
+        }
+
+    return Adapter(reset_with_state, step_with_state, state_dict, obs_dict)
 
 
 # --------------------------------------------------------------------------------------
@@ -347,7 +377,7 @@ def _eager_switch(index, branches):
     """`jax.lax.switch`, op by op: the real one compiles its branches, also outside jit.
 
     Runs all branches in order, as tracing does. That matters: in rice_jax they change the
-    same dict in place (PENDING_FIXES.md 4.8).
+    same dict in place (PENDING_FOR_REFACTOR.md A1).
     """
     # tree.map copies: a later branch may change the dict that an earlier one returned
     results = [jax.tree.map(jnp.asarray, branch()) for branch in branches]

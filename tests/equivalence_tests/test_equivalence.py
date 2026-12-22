@@ -4,8 +4,8 @@ Replays the recorded actions of every case and compares, step by step: the full 
 the rewards, the observations, the action masks and the done flags.
 
     uv run pytest tests/equivalence_tests                     # rice_n (the default)
-    RICE_EQUIV_IMPL=rice_jax uv run --project rice_jax \\
-        pytest tests/equivalence_tests                        # self-check of the harness
+    RICE_EQUIV_IMPL=rice_jax uv run --project refactored_out/rice_jax \\
+        python -m pytest tests/equivalence_tests                        # self-check of the harness
 
 Results have to be bit-identical.
 """
@@ -114,6 +114,6 @@ def test_observations(replay):
 
 def test_action_masks(replay, request):
     # rice_jax builds these masks with an outdated copy of its base masks, without the
-    # physical limit on exports (PENDING_FIXES.md 4.13)
+    # physical limit on exports (PENDING_FOR_REFACTOR.md D4)
     outdated = "ambition_fixed_savings" in request.node.name and IMPL != "rice_jax"
     _assert_all(*replay, "mask/", skip="/export_limit" if outdated else "")

@@ -1,0 +1,761 @@
+Tue Aug  4 14:57:39 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.95.05              Driver Version: 580.95.05      CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA RTX 4000 Ada Gene...    Off |   00000000:A1:00.0 Off |                  Off |
+| 30%   47C    P0              3W /  130W |       0MiB /  20475MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+CUDA_VISIBLE_DEVICES=0
+host=node116  seed=4  results=cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004
+timesteps=2000000  num_envs=8  tests=c1  --free-savings
+NVIDIA RTX 4000 Ada Generation, 20475 MiB
+
+════════════════════════════════════════════════════════════
+  SEED 4
+════════════════════════════════════════════════════════════
+
+=======================================================
+  C1  Export Conditioning
+  randomise=True, no_mitigation, exports free
+  eval same weights at cbam=0 vs cbam=1
+=======================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Training: c1_export_cond
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+════════════════════════════════════════════════════════════
+  SEED 4
+════════════════════════════════════════════════════════════
+
+=======================================================
+  C1  Export Conditioning
+  randomise=True, no_mitigation, exports free
+  eval same weights at cbam=0 vs cbam=1
+=======================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Training: c1_export_cond
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+════════════════════════════════════════════════════════════
+  SEED 4
+════════════════════════════════════════════════════════════
+
+=======================================================
+  C1  Export Conditioning
+  randomise=True, no_mitigation, exports free
+  eval same weights at cbam=0 vs cbam=1
+=======================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Training: c1_export_cond
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+════════════════════════════════════════════════════════════
+  SEED 4
+════════════════════════════════════════════════════════════
+
+=======================================================
+  C1  Export Conditioning
+  randomise=True, no_mitigation, exports free
+  eval same weights at cbam=0 vs cbam=1
+=======================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Training: c1_export_cond
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+════════════════════════════════════════════════════════════
+  SEED 4
+════════════════════════════════════════════════════════════
+
+=======================================================
+  C1  Export Conditioning
+  randomise=True, no_mitigation, exports free
+  eval same weights at cbam=0 vs cbam=1
+=======================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Training: c1_export_cond
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+════════════════════════════════════════════════════════════
+  SEED 4
+════════════════════════════════════════════════════════════
+
+=======================================================
+  C1  Export Conditioning
+  randomise=True, no_mitigation, exports free
+  eval same weights at cbam=0 vs cbam=1
+=======================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Training: c1_export_cond
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+════════════════════════════════════════════════════════════
+  SEED 4
+════════════════════════════════════════════════════════════
+
+=======================================================
+  C1  Export Conditioning
+  randomise=True, no_mitigation, exports free
+  eval same weights at cbam=0 vs cbam=1
+=======================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Training: c1_export_cond
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+════════════════════════════════════════════════════════════
+  SEED 4
+════════════════════════════════════════════════════════════
+
+=======================================================
+  C1  Export Conditioning
+  randomise=True, no_mitigation, exports free
+  eval same weights at cbam=0 vs cbam=1
+=======================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Training: c1_export_cond
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+════════════════════════════════════════════════════════════
+  SEED 4
+════════════════════════════════════════════════════════════
+
+=======================================================
+  C1  Export Conditioning
+  randomise=True, no_mitigation, exports free
+  eval same weights at cbam=0 vs cbam=1
+=======================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Training: c1_export_cond
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+════════════════════════════════════════════════════════════
+  SEED 4
+════════════════════════════════════════════════════════════
+
+=======================================================
+  C1  Export Conditioning
+  randomise=True, no_mitigation, exports free
+  eval same weights at cbam=0 vs cbam=1
+=======================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Training: c1_export_cond
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+════════════════════════════════════════════════════════════
+  SEED 4
+════════════════════════════════════════════════════════════
+
+=======================================================
+  C1  Export Conditioning
+  randomise=True, no_mitigation, exports free
+  eval same weights at cbam=0 vs cbam=1
+=======================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Training: c1_export_cond
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+════════════════════════════════════════════════════════════
+  SEED 4
+════════════════════════════════════════════════════════════
+
+=======================================================
+  C1  Export Conditioning
+  randomise=True, no_mitigation, exports free
+  eval same weights at cbam=0 vs cbam=1
+=======================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Training: c1_export_cond
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+════════════════════════════════════════════════════════════
+  SEED 4
+════════════════════════════════════════════════════════════
+
+=======================================================
+  C1  Export Conditioning
+  randomise=True, no_mitigation, exports free
+  eval same weights at cbam=0 vs cbam=1
+=======================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Training: c1_export_cond
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+════════════════════════════════════════════════════════════
+  SEED 4
+════════════════════════════════════════════════════════════
+
+=======================================================
+  C1  Export Conditioning
+  randomise=True, no_mitigation, exports free
+  eval same weights at cbam=0 vs cbam=1
+=======================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Training: c1_export_cond
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+════════════════════════════════════════════════════════════
+  SEED 4
+════════════════════════════════════════════════════════════
+
+=======================================================
+  C1  Export Conditioning
+  randomise=True, no_mitigation, exports free
+  eval same weights at cbam=0 vs cbam=1
+=======================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Training: c1_export_cond
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+════════════════════════════════════════════════════════════
+  SEED 4
+════════════════════════════════════════════════════════════
+
+=======================================================
+  C1  Export Conditioning
+  randomise=True, no_mitigation, exports free
+  eval same weights at cbam=0 vs cbam=1
+=======================================================
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Training: c1_export_cond
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  Done in 3944s
+
+  C1 PASS: share(cbam=0)=0.355  share(cbam=1)=0.143  gap=59.7% rel  (>15% required)
+
+  Results saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/plots/cbam_C_litmus_1seeds_2M_20260804_145758.pkl
+
+  Figure saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/plots/cbam_C_litmus_1seeds_2M_20260804_145758.png
+
+════════════════════════════════════════════════════════════
+  EXPERIMENT C — MULTI-SEED LITMUS SUMMARY
+════════════════════════════════════════════════════════════
+  Seeds: (4,)  |  Timesteps: 2,000,000
+  Elapsed: 1.2h
+
+  C1    1/1 seeds pass  (majority)  ✅
+
+  Overall criterion (all tests majority-pass): PASS ✅
+
+  config  → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/config.json
+
+  Experiment: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746
+
+============================================================
+  EXPERIMENT: cbam_experiment_C_litmus
+  /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/bin/python3 /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py --seeds 4 --tests c1 --timesteps 2000000 --free-savings
+============================================================
+
+
+  Run complete → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746
+  Artifacts:
+    plots/  (2 files)
+    logs/  (1 files)
+  Done in 3988s
+
+  C1 PASS: share(cbam=0)=0.207  share(cbam=1)=0.101  gap=51.2% rel  (>15% required)
+
+  Results saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/plots/cbam_C_litmus_1seeds_2M_20260804_145758.pkl
+
+  Figure saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/plots/cbam_C_litmus_1seeds_2M_20260804_145758.png
+
+════════════════════════════════════════════════════════════
+  EXPERIMENT C — MULTI-SEED LITMUS SUMMARY
+════════════════════════════════════════════════════════════
+  Seeds: (4,)  |  Timesteps: 2,000,000
+  Elapsed: 1.2h
+
+  C1    1/1 seeds pass  (majority)  ✅
+
+  Overall criterion (all tests majority-pass): PASS ✅
+
+  config  → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/config.json
+
+  Experiment: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746
+
+============================================================
+  EXPERIMENT: cbam_experiment_C_litmus
+  /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/bin/python3 /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py --seeds 4 --tests c1 --timesteps 2000000 --free-savings
+============================================================
+
+
+  Run complete → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746
+  Artifacts:
+    plots/  (2 files)
+    logs/  (1 files)
+  Done in 4160s
+
+  C1 PASS: share(cbam=0)=0.197  share(cbam=1)=0.065  gap=67.3% rel  (>15% required)
+
+  Results saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/plots/cbam_C_litmus_1seeds_2M_20260804_145758.pkl
+
+  Figure saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/plots/cbam_C_litmus_1seeds_2M_20260804_145758.png
+
+════════════════════════════════════════════════════════════
+  EXPERIMENT C — MULTI-SEED LITMUS SUMMARY
+════════════════════════════════════════════════════════════
+  Seeds: (4,)  |  Timesteps: 2,000,000
+  Elapsed: 1.2h
+
+  C1    1/1 seeds pass  (majority)  ✅
+
+  Overall criterion (all tests majority-pass): PASS ✅
+
+  config  → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/config.json
+
+  Experiment: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745
+
+============================================================
+  EXPERIMENT: cbam_experiment_C_litmus
+  /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/bin/python3 /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py --seeds 4 --tests c1 --timesteps 2000000 --free-savings
+============================================================
+
+
+  Run complete → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745
+  Artifacts:
+    plots/  (2 files)
+    logs/  (1 files)
+  Done in 4180s
+
+  C1 PASS: share(cbam=0)=0.177  share(cbam=1)=0.142  gap=19.6% rel  (>15% required)
+
+  Results saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/plots/cbam_C_litmus_1seeds_2M_20260804_145758.pkl
+
+  Figure saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/plots/cbam_C_litmus_1seeds_2M_20260804_145758.png
+
+════════════════════════════════════════════════════════════
+  EXPERIMENT C — MULTI-SEED LITMUS SUMMARY
+════════════════════════════════════════════════════════════
+  Seeds: (4,)  |  Timesteps: 2,000,000
+  Elapsed: 1.2h
+
+  C1    1/1 seeds pass  (majority)  ✅
+
+  Overall criterion (all tests majority-pass): PASS ✅
+
+  Done in 4182s
+
+  C1 PASS: share(cbam=0)=0.243  share(cbam=1)=0.102  gap=58.2% rel  (>15% required)
+
+  Results saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/plots/cbam_C_litmus_1seeds_2M_20260804_145758.pkl
+
+  Figure saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/plots/cbam_C_litmus_1seeds_2M_20260804_145758.png
+
+════════════════════════════════════════════════════════════
+  EXPERIMENT C — MULTI-SEED LITMUS SUMMARY
+════════════════════════════════════════════════════════════
+  Seeds: (4,)  |  Timesteps: 2,000,000
+  Elapsed: 1.2h
+
+  C1    1/1 seeds pass  (majority)  ✅
+
+  Overall criterion (all tests majority-pass): PASS ✅
+
+  Done in 4191s
+
+  C1 PASS: share(cbam=0)=0.258  share(cbam=1)=0.117  gap=54.5% rel  (>15% required)
+
+  Results saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/plots/cbam_C_litmus_1seeds_2M_20260804_145758.pkl
+
+  Figure saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/plots/cbam_C_litmus_1seeds_2M_20260804_145758.png
+
+════════════════════════════════════════════════════════════
+  EXPERIMENT C — MULTI-SEED LITMUS SUMMARY
+════════════════════════════════════════════════════════════
+  Seeds: (4,)  |  Timesteps: 2,000,000
+  Elapsed: 1.2h
+
+  C1    1/1 seeds pass  (majority)  ✅
+
+  Overall criterion (all tests majority-pass): PASS ✅
+
+  config  → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/config.json
+
+  Experiment: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745
+
+============================================================
+  EXPERIMENT: cbam_experiment_C_litmus
+  /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/bin/python3 /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py --seeds 4 --tests c1 --timesteps 2000000 --free-savings
+============================================================
+
+
+  Run complete → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745
+  Artifacts:
+    plots/  (2 files)
+    logs/  (1 files)
+  config  → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/config.json
+
+  Experiment: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746
+
+============================================================
+  EXPERIMENT: cbam_experiment_C_litmus
+  /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/bin/python3 /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py --seeds 4 --tests c1 --timesteps 2000000 --free-savings
+============================================================
+
+
+  Run complete → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746
+  Artifacts:
+    plots/  (2 files)
+    logs/  (1 files)
+  Done in 4190s
+
+  C1 PASS: share(cbam=0)=0.254  share(cbam=1)=0.081  gap=68.2% rel  (>15% required)
+
+  Results saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/plots/cbam_C_litmus_1seeds_2M_20260804_145758.pkl
+
+  Figure saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/plots/cbam_C_litmus_1seeds_2M_20260804_145758.png
+
+════════════════════════════════════════════════════════════
+  EXPERIMENT C — MULTI-SEED LITMUS SUMMARY
+════════════════════════════════════════════════════════════
+  Seeds: (4,)  |  Timesteps: 2,000,000
+  Elapsed: 1.2h
+
+  C1    1/1 seeds pass  (majority)  ✅
+
+  Overall criterion (all tests majority-pass): PASS ✅
+
+  config  → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/config.json
+
+  Experiment: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745
+
+============================================================
+  EXPERIMENT: cbam_experiment_C_litmus
+  /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/bin/python3 /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py --seeds 4 --tests c1 --timesteps 2000000 --free-savings
+============================================================
+
+
+  Run complete → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745
+  Artifacts:
+    plots/  (2 files)
+    logs/  (1 files)
+  Done in 4199s
+
+  C1 PASS: share(cbam=0)=0.183  share(cbam=1)=0.085  gap=53.4% rel  (>15% required)
+
+  Results saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/plots/cbam_C_litmus_1seeds_2M_20260804_145758.pkl
+
+  Figure saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/plots/cbam_C_litmus_1seeds_2M_20260804_145758.png
+
+════════════════════════════════════════════════════════════
+  EXPERIMENT C — MULTI-SEED LITMUS SUMMARY
+════════════════════════════════════════════════════════════
+  Seeds: (4,)  |  Timesteps: 2,000,000
+  Elapsed: 1.2h
+
+  C1    1/1 seeds pass  (majority)  ✅
+
+  Overall criterion (all tests majority-pass): PASS ✅
+
+  Done in 4198s
+
+  C1 PASS: share(cbam=0)=0.302  share(cbam=1)=0.122  gap=59.5% rel  (>15% required)
+
+  Results saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/plots/cbam_C_litmus_1seeds_2M_20260804_145758.pkl
+
+  Figure saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/plots/cbam_C_litmus_1seeds_2M_20260804_145758.png
+
+════════════════════════════════════════════════════════════
+  EXPERIMENT C — MULTI-SEED LITMUS SUMMARY
+════════════════════════════════════════════════════════════
+  Seeds: (4,)  |  Timesteps: 2,000,000
+  Elapsed: 1.2h
+
+  C1    1/1 seeds pass  (majority)  ✅
+
+  Overall criterion (all tests majority-pass): PASS ✅
+
+  Done in 4200s
+
+  C1 PASS: share(cbam=0)=0.288  share(cbam=1)=0.113  gap=60.7% rel  (>15% required)
+
+  Results saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/plots/cbam_C_litmus_1seeds_2M_20260804_145758.pkl
+
+  Figure saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/plots/cbam_C_litmus_1seeds_2M_20260804_145758.png
+
+════════════════════════════════════════════════════════════
+  EXPERIMENT C — MULTI-SEED LITMUS SUMMARY
+════════════════════════════════════════════════════════════
+  Seeds: (4,)  |  Timesteps: 2,000,000
+  Elapsed: 1.2h
+
+  C1    1/1 seeds pass  (majority)  ✅
+
+  Overall criterion (all tests majority-pass): PASS ✅
+
+  Done in 4200s
+
+  C1 PASS: share(cbam=0)=0.207  share(cbam=1)=0.115  gap=44.3% rel  (>15% required)
+
+  Results saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/plots/cbam_C_litmus_1seeds_2M_20260804_145758.pkl
+
+  Figure saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/plots/cbam_C_litmus_1seeds_2M_20260804_145758.png
+
+════════════════════════════════════════════════════════════
+  EXPERIMENT C — MULTI-SEED LITMUS SUMMARY
+════════════════════════════════════════════════════════════
+  Seeds: (4,)  |  Timesteps: 2,000,000
+  Elapsed: 1.2h
+
+  C1    1/1 seeds pass  (majority)  ✅
+
+  Overall criterion (all tests majority-pass): PASS ✅
+
+  config  → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/config.json
+
+  Experiment: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746
+
+============================================================
+  EXPERIMENT: cbam_experiment_C_litmus
+  /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/bin/python3 /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py --seeds 4 --tests c1 --timesteps 2000000 --free-savings
+============================================================
+
+
+  Run complete → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746
+  Artifacts:
+    plots/  (2 files)
+    logs/  (1 files)
+  Done in 4201s
+
+  C1 PASS: share(cbam=0)=0.221  share(cbam=1)=0.099  gap=55.4% rel  (>15% required)
+
+  Results saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/plots/cbam_C_litmus_1seeds_2M_20260804_145758.pkl
+
+  Figure saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/plots/cbam_C_litmus_1seeds_2M_20260804_145758.png
+
+════════════════════════════════════════════════════════════
+  EXPERIMENT C — MULTI-SEED LITMUS SUMMARY
+════════════════════════════════════════════════════════════
+  Seeds: (4,)  |  Timesteps: 2,000,000
+  Elapsed: 1.2h
+
+  C1    1/1 seeds pass  (majority)  ✅
+
+  Overall criterion (all tests majority-pass): PASS ✅
+
+  config  → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/config.json
+
+  Experiment: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746
+
+============================================================
+  EXPERIMENT: cbam_experiment_C_litmus
+  /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/bin/python3 /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py --seeds 4 --tests c1 --timesteps 2000000 --free-savings
+============================================================
+
+
+  Run complete → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746
+  Artifacts:
+    plots/  (2 files)
+    logs/  (1 files)
+  config  → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/config.json
+
+  Experiment: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746
+
+============================================================
+  EXPERIMENT: cbam_experiment_C_litmus
+  /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/bin/python3 /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py --seeds 4 --tests c1 --timesteps 2000000 --free-savings
+============================================================
+
+
+  Run complete → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746
+  Artifacts:
+    plots/  (2 files)
+    logs/  (1 files)
+  config  → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/config.json
+
+  Experiment: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746
+
+============================================================
+  EXPERIMENT: cbam_experiment_C_litmus
+  /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/bin/python3 /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py --seeds 4 --tests c1 --timesteps 2000000 --free-savings
+============================================================
+
+
+  Run complete → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746
+  Artifacts:
+    plots/  (2 files)
+    logs/  (1 files)
+  Done in 4210s
+
+  C1 PASS: share(cbam=0)=0.312  share(cbam=1)=0.169  gap=46.0% rel  (>15% required)
+
+  Results saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/plots/cbam_C_litmus_1seeds_2M_20260804_145758.pkl
+
+  Figure saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/plots/cbam_C_litmus_1seeds_2M_20260804_145758.png
+
+════════════════════════════════════════════════════════════
+  EXPERIMENT C — MULTI-SEED LITMUS SUMMARY
+════════════════════════════════════════════════════════════
+  Seeds: (4,)  |  Timesteps: 2,000,000
+  Elapsed: 1.2h
+
+  C1    1/1 seeds pass  (majority)  ✅
+
+  Overall criterion (all tests majority-pass): PASS ✅
+
+  Done in 4207s
+
+  C1 PASS: share(cbam=0)=0.315  share(cbam=1)=0.099  gap=68.5% rel  (>15% required)
+
+  Results saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/plots/cbam_C_litmus_1seeds_2M_20260804_145758.pkl
+
+  Figure saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/plots/cbam_C_litmus_1seeds_2M_20260804_145758.png
+
+════════════════════════════════════════════════════════════
+  EXPERIMENT C — MULTI-SEED LITMUS SUMMARY
+════════════════════════════════════════════════════════════
+  Seeds: (4,)  |  Timesteps: 2,000,000
+  Elapsed: 1.2h
+
+  C1    1/1 seeds pass  (majority)  ✅
+
+  Overall criterion (all tests majority-pass): PASS ✅
+
+  config  → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746/config.json
+
+  Experiment: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746
+
+============================================================
+  EXPERIMENT: cbam_experiment_C_litmus
+  /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/bin/python3 /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py --seeds 4 --tests c1 --timesteps 2000000 --free-savings
+============================================================
+
+
+  Run complete → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145746
+  Artifacts:
+    plots/  (2 files)
+    logs/  (1 files)
+  Done in 4208s
+
+  C1 PASS: share(cbam=0)=0.267  share(cbam=1)=0.193  gap=27.8% rel  (>15% required)
+
+  Results saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/plots/cbam_C_litmus_1seeds_2M_20260804_145758.pkl
+
+  Figure saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/plots/cbam_C_litmus_1seeds_2M_20260804_145758.png
+
+════════════════════════════════════════════════════════════
+  EXPERIMENT C — MULTI-SEED LITMUS SUMMARY
+════════════════════════════════════════════════════════════
+  Seeds: (4,)  |  Timesteps: 2,000,000
+  Elapsed: 1.2h
+
+  C1    1/1 seeds pass  (majority)  ✅
+
+  Overall criterion (all tests majority-pass): PASS ✅
+
+  config  → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/config.json
+
+  Experiment: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745
+
+============================================================
+  EXPERIMENT: cbam_experiment_C_litmus
+  /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/bin/python3 /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py --seeds 4 --tests c1 --timesteps 2000000 --free-savings
+============================================================
+
+
+  Run complete → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745
+  Artifacts:
+    plots/  (2 files)
+    logs/  (1 files)
+  Done in 4209s
+
+  C1 PASS: share(cbam=0)=0.425  share(cbam=1)=0.090  gap=78.9% rel  (>15% required)
+
+  Results saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/plots/cbam_C_litmus_1seeds_2M_20260804_145758.pkl
+
+  Figure saved: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/plots/cbam_C_litmus_1seeds_2M_20260804_145758.png
+
+════════════════════════════════════════════════════════════
+  EXPERIMENT C — MULTI-SEED LITMUS SUMMARY
+════════════════════════════════════════════════════════════
+  Seeds: (4,)  |  Timesteps: 2,000,000
+  Elapsed: 1.2h
+
+  C1    1/1 seeds pass  (majority)  ✅
+
+  Overall criterion (all tests majority-pass): PASS ✅
+
+  config  → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/config.json
+
+  Experiment: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745
+
+============================================================
+  EXPERIMENT: cbam_experiment_C_litmus
+  /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/bin/python3 /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py --seeds 4 --tests c1 --timesteps 2000000 --free-savings
+============================================================
+
+
+  Run complete → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745
+  Artifacts:
+    plots/  (2 files)
+    logs/  (1 files)
+  config  → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/config.json
+
+  Experiment: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745
+
+============================================================
+  EXPERIMENT: cbam_experiment_C_litmus
+  /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/bin/python3 /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py --seeds 4 --tests c1 --timesteps 2000000 --free-savings
+============================================================
+
+
+  Run complete → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745
+  Artifacts:
+    plots/  (2 files)
+    logs/  (1 files)
+  config  → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/config.json
+
+  Experiment: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745
+
+============================================================
+  EXPERIMENT: cbam_experiment_C_litmus
+  /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/bin/python3 /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py --seeds 4 --tests c1 --timesteps 2000000 --free-savings
+============================================================
+
+
+  Run complete → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745
+  Artifacts:
+    plots/  (2 files)
+    logs/  (1 files)
+  config  → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745/config.json
+
+  Experiment: cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745
+
+============================================================
+  EXPERIMENT: cbam_experiment_C_litmus
+  /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/bin/python3 /var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py --seeds 4 --tests c1 --timesteps 2000000 --free-savings
+============================================================
+
+
+  Run complete → cbam/experiment_results/C_litmus_sweep_20260804_145736/seed_004/cbam_experiment_C_litmus_20260804_145745
+  Artifacts:
+    plots/  (2 files)
+    logs/  (1 files)
+seed 4 done

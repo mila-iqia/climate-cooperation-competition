@@ -1,4 +1,4 @@
-"""Playing, saving and plotting episodes. Needs the `train` extra; see `main.py`."""
+"""Playing, saving and plotting episodes. See `main.py`."""
 
 from .episodes import load_episode as load_episode
 from .episodes import play as play

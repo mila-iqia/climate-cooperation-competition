@@ -62,6 +62,22 @@ class FixedActions(RiceWrapper):
         return {name: masks[name] for name in self.actions()}
 
 
+class MitigationSchedule(RiceWrapper):
+    """One region follows a fixed path of mitigation rates; the last one is kept.
+
+    Its action stays in the action space, without effect.
+    """
+
+    region: int = eqx.field(static=True)
+    rates: tuple[float, ...] = eqx.field(static=True)
+
+    def transition(self, key, state, decisions):
+        step = jnp.minimum(state["activity_timestep"], len(self.rates) - 1)
+        rates = jnp.asarray(decisions["mitigation_rate"])
+        rates = rates.at[self.region].set(jnp.array(self.rates)[step])
+        return self._env.transition(key, state, {**decisions, "mitigation_rate": rates})
+
+
 class ActionWindow(RiceWrapper):
     """Limits how many levels savings, mitigation and export limit can move per step.
 

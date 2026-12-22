@@ -1,0 +1,69 @@
+E0804 16:19:37.038843 1112354 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_train for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E0804 16:19:42.266251 1112353 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_train for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E0804 16:19:43.932992 1112346 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_train for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E0804 16:19:44.268156 1112359 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_train for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E0804 16:19:44.365221 1112355 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_train for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E0804 16:19:44.523191 1112351 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_train for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E0804 16:19:44.955965 1112360 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_train for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E0804 16:19:45.606434 1112358 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_train for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E0804 16:19:45.675724 1112350 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_train for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E0804 16:19:46.251259 1112356 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_train for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E0804 16:19:46.359001 1112349 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_train for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E0804 16:19:47.600182 1112347 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_train for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E0804 16:19:48.022818 1112345 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_train for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E0804 16:19:48.026115 1112357 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_train for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E0804 16:19:48.436525 1112352 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_train for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E0804 16:19:52.399142 1112348 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_train for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+srun: got SIGCONT
+slurmstepd: error: *** JOB 2705104 ON node106 CANCELLED AT 2026-08-04T16:20:04 ***
+srun: forcing job termination
+slurmstepd: error: *** STEP 2705104.0 ON node106 CANCELLED AT 2026-08-04T16:20:04 ***
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.

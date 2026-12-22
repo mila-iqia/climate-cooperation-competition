@@ -1,0 +1,37 @@
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+srun: got SIGCONT
+slurmstepd: error: *** STEP 2705122.0 ON node101 CANCELLED AT 2026-08-04T16:31:22 ***
+slurmstepd: error: *** JOB 2705122 ON node101 CANCELLED AT 2026-08-04T16:31:22 ***
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.

@@ -120,12 +120,8 @@ class BasicClubTariffAmbition(Negotiation):
         return {**state, "proposals": decisions["proposal"]}
 
     def evaluate(self, state, decisions):
-        # BUG, kept from rice_jax (PENDING_FIXES.md 4.8): new proposals made in this step
-        # replace the ones that were observed. Delete this line to fix it.
         state = self.propose(state, decisions)
 
-        # BUG, kept from rice_jax (PENDING_FIXES.md 4.12): this binds a region to the
-        # proposals of those who accepted *its* proposal. Delete the `.T` to fix it.
         accepted = decisions["proposal_decisions"].T.astype(bool)
         return {
             **state,

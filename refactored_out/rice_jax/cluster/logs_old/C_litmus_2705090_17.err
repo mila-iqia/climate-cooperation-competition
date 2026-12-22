@@ -1,0 +1,5 @@
+srun: got SIGCONT
+slurmstepd: error: *** JOB 2705109 ON node107 CANCELLED AT 2026-08-04T16:20:04 ***
+slurmstepd: error: *** STEP 2705109.0 ON node107 CANCELLED AT 2026-08-04T16:20:04 ***
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.

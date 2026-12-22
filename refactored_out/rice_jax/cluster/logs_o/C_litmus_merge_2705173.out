@@ -1,0 +1,280 @@
+Loaded Experiment C pkl: cbam/experiment_results/C_litmus_sweep_20260804_172305/merged/cbam_C_litmus_merged_50seeds_20260804_191502.pkl
+  Seeds: (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49)  |  Tests: ['c1']
+  Verdict: PASS
+
+════════════════════════════════════════════════════════════════════════════════
+  POST-HOC DIAGNOSTIC: Experiment C — Multi-seed Regional Analysis
+════════════════════════════════════════════════════════════════════════════════
+
+─── Per-test metric values and pass margins ───
+Test   Seed     Metric   Margin Pass?  Detail
+──────────────────────────────────────────────────────────────────────
+C1     0        0.5375  +0.3875 ✅      
+C1     1        0.7668  +0.6168 ✅      
+C1     2        0.5237  +0.3737 ✅      
+C1     3        0.3583  +0.2083 ✅      
+C1     4        0.4640  +0.3140 ✅      
+C1     5        0.7701  +0.6201 ✅      
+C1     6        0.4313  +0.2813 ✅      
+C1     7        0.9040  +0.7540 ✅      
+C1     8        0.8353  +0.6853 ✅      
+C1     9        0.4282  +0.2782 ✅      
+C1     10       0.5308  +0.3808 ✅      
+C1     11       0.7425  +0.5925 ✅      
+C1     12       0.3059  +0.1559 ✅      
+C1     13       0.6789  +0.5289 ✅      
+C1     14       0.5191  +0.3691 ✅      
+C1     15       0.4568  +0.3068 ✅      
+C1     16       0.7368  +0.5868 ✅      
+C1     17       0.3805  +0.2305 ✅      
+C1     18       0.3212  +0.1712 ✅      
+C1     19       0.1887  +0.0387 ✅      
+C1     20       0.2630  +0.1130 ✅      
+C1     21       0.5393  +0.3893 ✅      
+C1     22       0.6896  +0.5396 ✅      
+C1     23       0.6353  +0.4853 ✅      
+C1     24       0.4984  +0.3484 ✅      
+C1     25       0.4022  +0.2522 ✅      
+C1     26       0.5121  +0.3621 ✅      
+C1     27       0.7282  +0.5782 ✅      
+C1     28       0.3936  +0.2436 ✅      
+C1     29       0.3612  +0.2112 ✅      
+C1     30       0.4754  +0.3254 ✅      
+C1     31       0.6415  +0.4915 ✅      
+C1     32       0.5731  +0.4231 ✅      
+C1     33       0.4084  +0.2584 ✅      
+C1     34       0.4327  +0.2827 ✅      
+C1     35       0.6514  +0.5014 ✅      
+C1     36       0.4332  +0.2832 ✅      
+C1     37       0.5200  +0.3700 ✅      
+C1     38       0.5906  +0.4406 ✅      
+C1     39       0.5627  +0.4127 ✅      
+C1     40       0.6783  +0.5283 ✅      
+C1     41       0.7158  +0.5658 ✅      
+C1     42      -0.9893  -1.1393 ❌      
+C1     43       0.8222  +0.6722 ✅      
+C1     44       0.5680  +0.4180 ✅      
+C1     45       0.6223  +0.4723 ✅      
+C1     46       0.4192  +0.2692 ✅      
+C1     47       0.7740  +0.6240 ✅      
+C1     48       0.6945  +0.5445 ✅      
+C1     49       0.6420  +0.4920 ✅      
+  mean         0.5228  +0.3728 49/50 pass
+
+─── Failure analysis ───
+  Seed 0: all pass
+  Seed 1: all pass
+  Seed 2: all pass
+  Seed 3: all pass
+  Seed 4: all pass
+  Seed 5: all pass
+  Seed 6: all pass
+  Seed 7: all pass
+  Seed 8: all pass
+  Seed 9: all pass
+  Seed 10: all pass
+  Seed 11: all pass
+  Seed 12: all pass
+  Seed 13: all pass
+  Seed 14: all pass
+  Seed 15: all pass
+  Seed 16: all pass
+  Seed 17: all pass
+  Seed 18: all pass
+  Seed 19: all pass
+  Seed 20: all pass
+  Seed 21: all pass
+  Seed 22: all pass
+  Seed 23: all pass
+  Seed 24: all pass
+  Seed 25: all pass
+  Seed 26: all pass
+  Seed 27: all pass
+  Seed 28: all pass
+  Seed 29: all pass
+  Seed 30: all pass
+  Seed 31: all pass
+  Seed 32: all pass
+  Seed 33: all pass
+  Seed 34: all pass
+  Seed 35: all pass
+  Seed 36: all pass
+  Seed 37: all pass
+  Seed 38: all pass
+  Seed 39: all pass
+  Seed 40: all pass
+  Seed 41: all pass
+  Seed 42: 1 failures — C1
+  Seed 43: all pass
+  Seed 44: all pass
+  Seed 45: all pass
+  Seed 46: all pass
+  Seed 47: all pass
+  Seed 48: all pass
+  Seed 49: all pass
+
+─── Per-region C2 mitigation conditioning (μ_on − μ_off) ───
+Region          s0 gap_a  s1 gap_a  s2 gap_a  s3 gap_a  s4 gap_a  s5 gap_a  s6 gap_a  s7 gap_a  s8 gap_a  s9 gap_a s10 gap_a s11 gap_a s12 gap_a s13 gap_a s14 gap_a s15 gap_a s16 gap_a s17 gap_a s18 gap_a s19 gap_a s20 gap_a s21 gap_a s22 gap_a s23 gap_a s24 gap_a s25 gap_a s26 gap_a s27 gap_a s28 gap_a s29 gap_a s30 gap_a s31 gap_a s32 gap_a s33 gap_a s34 gap_a s35 gap_a s36 gap_a s37 gap_a s38 gap_a s39 gap_a s40 gap_a s41 gap_a s42 gap_a s43 gap_a s44 gap_a s45 gap_a s46 gap_a s47 gap_a s48 gap_a s49 gap_a  s0 gap_b  s1 gap_b  s2 gap_b  s3 gap_b  s4 gap_b  s5 gap_b  s6 gap_b  s7 gap_b  s8 gap_b  s9 gap_b s10 gap_b s11 gap_b s12 gap_b s13 gap_b s14 gap_b s15 gap_b s16 gap_b s17 gap_b s18 gap_b s19 gap_b s20 gap_b s21 gap_b s22 gap_b s23 gap_b s24 gap_b s25 gap_b s26 gap_b s27 gap_b s28 gap_b s29 gap_b s30 gap_b s31 gap_b s32 gap_b s33 gap_b s34 gap_b s35 gap_b s36 gap_b s37 gap_b s38 gap_b s39 gap_b s40 gap_b s41 gap_b s42 gap_b s43 gap_b s44 gap_b s45 gap_b s46 gap_b s47 gap_b s48 gap_b s49 gap_b
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+Russia+Eur.      +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+MENA             +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+SSA-Mining       +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+Americas         +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+SE Asia          +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+China            +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+India            +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000   +0.0000
+
+─── Per-region C1 export share (CBAM on vs off) ───
+Region           s0 on   s1 on   s2 on   s3 on   s4 on   s5 on   s6 on   s7 on   s8 on   s9 on  s10 on  s11 on  s12 on  s13 on  s14 on  s15 on  s16 on  s17 on  s18 on  s19 on  s20 on  s21 on  s22 on  s23 on  s24 on  s25 on  s26 on  s27 on  s28 on  s29 on  s30 on  s31 on  s32 on  s33 on  s34 on  s35 on  s36 on  s37 on  s38 on  s39 on  s40 on  s41 on  s42 on  s43 on  s44 on  s45 on  s46 on  s47 on  s48 on  s49 on  s0 off  s1 off  s2 off  s3 off  s4 off  s5 off  s6 off  s7 off  s8 off  s9 off s10 off s11 off s12 off s13 off s14 off s15 off s16 off s17 off s18 off s19 off s20 off s21 off s22 off s23 off s24 off s25 off s26 off s27 off s28 off s29 off s30 off s31 off s32 off s33 off s34 off s35 off s36 off s37 off s38 off s39 off s40 off s41 off s42 off s43 off s44 off s45 off s46 off s47 off s48 off s49 off   s0 gap   s1 gap   s2 gap   s3 gap   s4 gap   s5 gap   s6 gap   s7 gap   s8 gap   s9 gap  s10 gap  s11 gap  s12 gap  s13 gap  s14 gap  s15 gap  s16 gap  s17 gap  s18 gap  s19 gap  s20 gap  s21 gap  s22 gap  s23 gap  s24 gap  s25 gap  s26 gap  s27 gap  s28 gap  s29 gap  s30 gap  s31 gap  s32 gap  s33 gap  s34 gap  s35 gap  s36 gap  s37 gap  s38 gap  s39 gap  s40 gap  s41 gap  s42 gap  s43 gap  s44 gap  s45 gap  s46 gap  s47 gap  s48 gap  s49 gap
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+Russia+Eur.      0.003   0.026   0.089   0.032   0.098   0.005   0.055   0.049   0.017   0.018   0.008   0.098   0.104   0.012   0.005   0.088   0.020   0.006   0.124   0.036   0.029   0.035   0.130   0.009   0.065   0.010   0.045   0.028   0.115   0.008   0.023   0.015   0.005   0.031   0.007   0.008   0.015   0.098   0.007   0.003   0.016   0.016   0.114   0.055   0.012   0.030   0.058   0.014   0.017   0.049   0.238   0.109   0.216   0.075   0.250   0.295   0.134   0.683   0.066   0.014   0.132   0.797   0.123   0.027   0.034   0.082   0.392   0.049   0.224   0.207   0.035   0.093   0.430   0.140   0.157   0.232   0.047   0.104   0.024   0.025   0.314   0.026   0.007   0.038   0.006   0.019   0.273   0.111   0.292   0.010   0.067   0.191   0.110   0.762   0.144   0.011   0.071   0.063   0.270   0.246  +0.2350  +0.0837  +0.1263  +0.0428  +0.1521  +0.2907  +0.0787  +0.6347  +0.0481  -0.0043  +0.1247  +0.6991  +0.0190  +0.0149  +0.0291  -0.0061  +0.3715  +0.0433  +0.1006  +0.1708  +0.0067  +0.0577  +0.2999  +0.1310  +0.0920  +0.2219  +0.0016  +0.0761  -0.0915  +0.0164  +0.2910  +0.0108  +0.0027  +0.0073  -0.0008  +0.0115  +0.2588  +0.0128  +0.2855  +0.0067  +0.0516  +0.1746  -0.0046  +0.7067  +0.1320  -0.0183  +0.0131  +0.0498  +0.2534  +0.1964
+MENA             0.006   0.007   0.028   0.004   0.008   0.081   0.008   0.012   0.007   0.007   0.003   0.010   0.013   0.017   0.003   0.065   0.005   0.006   0.027   0.004   0.008   0.006   0.010   0.007   0.006   0.005   0.011   0.045   0.009   0.004   0.024   0.004   0.015   0.017   0.002   0.004   0.150   0.015   0.007   0.006   0.009   0.025   0.005   0.007   0.004   0.009   0.006   0.021   0.008   0.005   0.012   0.145   0.240   0.106   0.063   0.484   0.041   0.017   0.053   0.176   0.277   0.033   0.069   0.032   0.015   0.159   0.322   0.141   0.081   0.024   0.083   0.158   0.051   0.007   0.032   0.066   0.318   0.148   0.031   0.004   0.209   0.147   0.193   0.085   0.024   0.180   0.209   0.046   0.058   0.022   0.005   0.188   0.005   0.299   0.085   0.154   0.143   0.164   0.124   0.070  +0.0053  +0.1378  +0.2129  +0.1020  +0.0550  +0.4027  +0.0326  +0.0053  +0.0459  +0.1691  +0.2734  +0.0231  +0.0559  +0.0149  +0.0117  +0.0942  +0.3166  +0.1353  +0.0542  +0.0202  +0.0753  +0.1511  +0.0409  +0.0002  +0.0261  +0.0609  +0.3074  +0.1038  +0.0216  +0.0005  +0.1845  +0.1422  +0.1782  +0.0685  +0.0213  +0.1766  +0.0596  +0.0310  +0.0506  +0.0162  -0.0041  +0.1632  -0.0001  +0.2919  +0.0814  +0.1453  +0.1365  +0.1433  +0.1159  +0.0653
+SSA-Mining       0.005   0.009   0.008   0.012   0.035   0.006   0.009   0.006   0.012   0.008   0.009   0.019   0.020   0.003   0.007   0.021   0.006   0.005   0.004   0.005   0.006   0.005   0.006   0.010   0.004   0.005   0.008   0.014   0.018   0.006   0.007   0.003   0.012   0.024   0.013   0.004   0.003   0.003   0.004   0.016   0.004   0.004   0.005   0.004   0.019   0.012   0.005   0.005   0.015   0.003   0.027   0.195   0.169   0.016   0.107   0.011   0.012   0.068   0.115   0.048   0.102   0.102   0.122   0.505   0.021   0.135   0.007   0.022   0.004   0.015   0.012   0.008   0.009   0.057   0.078   0.099   0.036   0.168   0.164   0.068   0.325   0.004   0.021   0.207   0.092   0.017   0.003   0.190   0.014   0.088   0.267   0.105   0.027   0.042   0.207   0.073   0.108   0.154   0.013   0.008  +0.0225  +0.1862  +0.1610  +0.0037  +0.0723  +0.0045  +0.0030  +0.0620  +0.1031  +0.0402  +0.0936  +0.0837  +0.1018  +0.5021  +0.0136  +0.1149  +0.0011  +0.0161  -0.0000  +0.0092  +0.0057  +0.0027  +0.0031  +0.0467  +0.0738  +0.0945  +0.0282  +0.1535  +0.1461  +0.0626  +0.3180  +0.0005  +0.0091  +0.1830  +0.0790  +0.0128  -0.0006  +0.1864  +0.0100  +0.0722  +0.2628  +0.1004  +0.0219  +0.0385  +0.1875  +0.0606  +0.1028  +0.1485  -0.0020  +0.0055
+Americas         0.204   0.071   0.206   0.060   0.307   0.043   0.407   0.010   0.033   0.172   0.598   0.073   0.290   0.064   0.132   0.054   0.285   0.219   0.294   0.868   0.899   0.068   0.033   0.084   0.238   0.367   0.259   0.020   0.336   0.143   0.876   0.011   0.109   0.126   0.311   0.138   0.202   0.128   0.282   0.086   0.174   0.168   0.454   0.211   0.239   0.302   0.227   0.052   0.082   0.045   0.200   0.195   0.176   0.056   0.344   0.016   0.636   0.006   0.050   0.097   0.860   0.130   0.317   0.018   0.140   0.032   0.346   0.004   0.283   0.843   0.910   0.025   0.008   0.097   0.350   0.393   0.227   0.012   0.483   0.156   0.911   0.031   0.239   0.094   0.238   0.288   0.181   0.086   0.277   0.272   0.184   0.460   0.105   0.466   0.239   0.285   0.214   0.044   0.499   0.012  -0.0034  +0.1247  -0.0300  -0.0036  +0.0374  -0.0277  +0.2287  -0.0045  +0.0172  -0.0754  +0.2628  +0.0565  +0.0273  -0.0464  +0.0076  -0.0224  +0.0616  -0.2144  -0.0116  -0.0252  +0.0107  -0.0431  -0.0250  +0.0127  +0.1115  +0.0255  -0.0315  -0.0080  +0.1474  +0.0137  +0.0351  +0.0198  +0.1300  -0.0318  -0.0735  +0.1504  -0.0207  -0.0412  -0.0047  +0.1859  +0.0101  +0.2921  -0.3493  +0.2558  -0.0007  -0.0175  -0.0133  -0.0075  +0.4170  -0.0335
+SE Asia          0.025   0.014   0.004   0.001   0.004   0.003   0.003   0.003   0.029   0.004   0.002   0.018   0.010   0.005   0.001   0.002   0.004   0.007   0.004   0.032   0.005   0.009   0.005   0.003   0.003   0.002   0.002   0.001   0.010   0.003   0.002   0.007   0.021   0.002   0.006   0.016   0.002   0.011   0.005   0.002   0.006   0.017   0.002   0.003   0.005   0.013   0.004   0.010   0.012   0.004   0.058   0.144   0.022   0.002   0.024   0.061   0.008   0.009   0.412   0.113   0.002   0.099   0.138   0.035   0.012   0.002   0.229   0.160   0.071   0.059   0.100   0.060   0.114   0.013   0.005   0.005   0.004   0.004   0.118   0.003   0.010   0.123   0.109   0.087   0.067   0.049   0.011   0.271   0.121   0.039   0.059   0.034   0.002   0.020   0.008   0.489   0.037   0.114   0.025   0.010  +0.0338  +0.1303  +0.0183  +0.0008  +0.0205  +0.0579  +0.0051  +0.0062  +0.3828  +0.1084  +0.0004  +0.0808  +0.1283  +0.0297  +0.0109  +0.0003  +0.2251  +0.1525  +0.0675  +0.0272  +0.0945  +0.0508  +0.1096  +0.0102  +0.0019  +0.0026  +0.0019  +0.0032  +0.1081  +0.0007  +0.0079  +0.1159  +0.0884  +0.0852  +0.0610  +0.0337  +0.0083  +0.2603  +0.1167  +0.0370  +0.0536  +0.0163  +0.0006  +0.0171  +0.0031  +0.4756  +0.0333  +0.1033  +0.0130  +0.0053
+China            0.040   0.095   0.110   0.221   0.029   0.062   0.136   0.018   0.040   0.021   0.047   0.127   0.157   0.157   0.009   0.030   0.023   0.036   0.173   0.012   0.247   0.085   0.014   0.005   0.064   0.205   0.047   0.023   0.113   0.007   0.029   0.132   0.156   0.200   0.063   0.072   0.012   0.128   0.020   0.164   0.010   0.118   0.059   0.003   0.015   0.063   0.120   0.025   0.219   0.011   0.073   0.220   0.112   0.258   0.005   0.018   0.186   0.015   0.187   0.018   0.040   0.207   0.042   0.194   0.018   0.018   0.012   0.079   0.199   0.020   0.326   0.113   0.024   0.016   0.138   0.208   0.148   0.024   0.172   0.006   0.026   0.187   0.135   0.080   0.203   0.102   0.010   0.097   0.021   0.217   0.014   0.252   0.062   0.012   0.035   0.041   0.142   0.040   0.253   0.022  +0.0337  +0.1248  +0.0028  +0.0368  -0.0235  -0.0443  +0.0502  -0.0039  +0.1476  -0.0028  -0.0067  +0.0796  -0.1147  +0.0373  +0.0097  -0.0125  -0.0111  +0.0429  +0.0262  +0.0081  +0.0793  +0.0280  +0.0103  +0.0110  +0.0738  +0.0037  +0.1007  +0.0008  +0.0597  -0.0007  -0.0034  +0.0555  -0.0206  -0.1198  +0.1399  +0.0301  -0.0017  -0.0315  +0.0009  +0.0528  +0.0039  +0.1338  +0.0027  +0.0084  +0.0203  -0.0211  +0.0229  +0.0145  +0.0341  +0.0106
+India            0.004   0.021   0.004   0.005   0.014   0.004   0.006   0.008   0.007   0.209   0.007   0.009   0.006   0.009   0.019   0.043   0.003   0.026   0.010   0.005   0.034   0.005   0.005   0.004   0.002   0.011   0.022   0.014   0.003   0.004   0.003   0.016   0.016   0.011   0.034   0.030   0.022   0.006   0.011   0.022   0.014   0.004   0.010   0.002   0.027   0.004   0.034   0.006   0.018   0.018   0.010   0.030   0.006   0.010   0.128   0.004   0.081   0.298   0.004   0.302   0.022   0.005   0.052   0.021   0.127   0.130   0.006   0.038   0.074   0.019   0.200   0.008   0.018   0.004   0.004   0.009   0.027   0.074   0.004   0.009   0.044   0.008   0.076   0.102   0.140   0.122   0.028   0.009   0.035   0.037   0.126   0.009   0.016   0.002   0.024   0.093   0.066   0.007   0.031   0.012  +0.0054  +0.0093  +0.0018  +0.0048  +0.1140  -0.0000  +0.0749  +0.2897  -0.0029  +0.0931  +0.0144  -0.0033  +0.0466  +0.0125  +0.1078  +0.0867  +0.0032  +0.0120  +0.0634  +0.0136  +0.1660  +0.0035  +0.0129  -0.0001  +0.0013  -0.0017  +0.0050  +0.0603  +0.0010  +0.0049  +0.0404  -0.0077  +0.0598  +0.0908  +0.1059  +0.0914  +0.0063  +0.0035  +0.0246  +0.0147  +0.1126  +0.0052  +0.0058  +0.0001  -0.0023  +0.0887  +0.0322  +0.0012  +0.0123  -0.0055
+
+─── Diagnosis ───
+  C1: SEED-SENSITIVE — mean positive (+0.3728) worst = -1.1393
+
+─── Regional attribution (who drives failures?) ───
+
+  C1 — failing seeds: [42]
+    Seed 42: Diverters (share↓ under CBAM): [('SSA-Mining', '+0.022'), ('India', '+0.006')]
+             Wrong-way (share↑ under CBAM): [('Americas', '-0.349')]
+
+════════════════════════════════════════════════════════════════════════════════
+
+  Diagnostic figure → cbam/experiment_results/C_litmus_sweep_20260804_172305/merged/posthoc_C_litmus_20260804_191506.png
+  Regional figure → cbam/experiment_results/C_litmus_sweep_20260804_172305/merged/posthoc_C_regional_20260804_191506.png
+  Response scatter → cbam/experiment_results/C_litmus_sweep_20260804_172305/merged/posthoc_C_response_scatter_20260804_191506.png
+  Per-region error-bar figure → cbam/experiment_results/C_litmus_sweep_20260804_172305/merged/posthoc_C_per_region_errorbars_20260804_191506.png
+  Per-region absolute figure → cbam/experiment_results/C_litmus_sweep_20260804_172305/merged/posthoc_C_per_region_absolute_20260804_191506.png
+
+  Post-hoc complete. Outputs in: cbam/experiment_results/C_litmus_sweep_20260804_172305/merged
+  Candidate pkls: 86
+  [dup]  seed 0: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_000/cbam_experiment_C_litmus_20260804_172310/plots/cbam_C_litmus_1seeds_0M_20260804_172324.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_000/cbam_experiment_C_litmus_20260804_172311/plots/cbam_C_litmus_1seeds_0M_20260804_172324.pkl
+  [dup]  seed 1: kept newer
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_001/cbam_experiment_C_litmus_20260804_172311/plots/cbam_C_litmus_1seeds_0M_20260804_172324.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_001/cbam_experiment_C_litmus_20260804_172312/plots/cbam_C_litmus_1seeds_0M_20260804_172324.pkl
+  [dup]  seed 1: kept newer
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_001/cbam_experiment_C_litmus_20260804_172312/plots/cbam_C_litmus_1seeds_0M_20260804_172324.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_001/cbam_experiment_C_litmus_20260804_172313/plots/cbam_C_litmus_1seeds_0M_20260804_172324.pkl
+  [dup]  seed 2: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_002/cbam_experiment_C_litmus_20260804_172314/plots/cbam_C_litmus_1seeds_0M_20260804_172327.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_002/cbam_experiment_C_litmus_20260804_172315/plots/cbam_C_litmus_1seeds_0M_20260804_172327.pkl
+  [dup]  seed 3: kept newer
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_003/cbam_experiment_C_litmus_20260804_172310/plots/cbam_C_litmus_1seeds_0M_20260804_172319.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_003/cbam_experiment_C_litmus_20260804_172316/plots/cbam_C_litmus_1seeds_0M_20260804_172322.pkl
+  [dup]  seed 3: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_003/cbam_experiment_C_litmus_20260804_172316/plots/cbam_C_litmus_1seeds_0M_20260804_172322.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_003/cbam_experiment_C_litmus_20260804_172317/plots/cbam_C_litmus_1seeds_0M_20260804_172322.pkl
+  [dup]  seed 4: kept newer
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_004/cbam_experiment_C_litmus_20260804_172313/plots/cbam_C_litmus_1seeds_0M_20260804_172327.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_004/cbam_experiment_C_litmus_20260804_172314/plots/cbam_C_litmus_1seeds_0M_20260804_172327.pkl
+  [dup]  seed 5: kept newer
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_005/cbam_experiment_C_litmus_20260804_172314/plots/cbam_C_litmus_1seeds_0M_20260804_172328.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_005/cbam_experiment_C_litmus_20260804_172315/plots/cbam_C_litmus_1seeds_0M_20260804_172328.pkl
+  [dup]  seed 5: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_005/cbam_experiment_C_litmus_20260804_172315/plots/cbam_C_litmus_1seeds_0M_20260804_172328.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_005/cbam_experiment_C_litmus_20260804_172316/plots/cbam_C_litmus_1seeds_0M_20260804_172328.pkl
+  [dup]  seed 7: kept newer
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_007/cbam_experiment_C_litmus_20260804_172312/plots/cbam_C_litmus_1seeds_0M_20260804_172325.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_007/cbam_experiment_C_litmus_20260804_172313/plots/cbam_C_litmus_1seeds_0M_20260804_172325.pkl
+  [dup]  seed 9: kept newer
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_009/cbam_experiment_C_litmus_20260804_172315/plots/cbam_C_litmus_1seeds_0M_20260804_172329.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_009/cbam_experiment_C_litmus_20260804_172316/plots/cbam_C_litmus_1seeds_0M_20260804_172329.pkl
+  [dup]  seed 10: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_010/cbam_experiment_C_litmus_20260804_172311/plots/cbam_C_litmus_1seeds_0M_20260804_172324.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_010/cbam_experiment_C_litmus_20260804_172312/plots/cbam_C_litmus_1seeds_0M_20260804_172324.pkl
+  [dup]  seed 11: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_011/cbam_experiment_C_litmus_20260804_174148/plots/cbam_C_litmus_1seeds_0M_20260804_174201.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_011/cbam_experiment_C_litmus_20260804_174149/plots/cbam_C_litmus_1seeds_0M_20260804_174201.pkl
+  [dup]  seed 14: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_014/cbam_experiment_C_litmus_20260804_174547/plots/cbam_C_litmus_1seeds_0M_20260804_174600.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_014/cbam_experiment_C_litmus_20260804_174548/plots/cbam_C_litmus_1seeds_0M_20260804_174600.pkl
+  [dup]  seed 15: kept newer
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_015/cbam_experiment_C_litmus_20260804_174551/plots/cbam_C_litmus_1seeds_0M_20260804_174605.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_015/cbam_experiment_C_litmus_20260804_174552/plots/cbam_C_litmus_1seeds_0M_20260804_174605.pkl
+  [dup]  seed 16: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_016/cbam_experiment_C_litmus_20260804_174552/plots/cbam_C_litmus_1seeds_0M_20260804_174606.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_016/cbam_experiment_C_litmus_20260804_174553/plots/cbam_C_litmus_1seeds_0M_20260804_174606.pkl
+  [dup]  seed 17: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_017/cbam_experiment_C_litmus_20260804_174557/plots/cbam_C_litmus_1seeds_0M_20260804_174611.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_017/cbam_experiment_C_litmus_20260804_174558/plots/cbam_C_litmus_1seeds_0M_20260804_174611.pkl
+  [dup]  seed 22: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_022/cbam_experiment_C_litmus_20260804_174623/plots/cbam_C_litmus_1seeds_0M_20260804_174637.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_022/cbam_experiment_C_litmus_20260804_174624/plots/cbam_C_litmus_1seeds_0M_20260804_174637.pkl
+  [dup]  seed 24: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_024/cbam_experiment_C_litmus_20260804_180754/plots/cbam_C_litmus_1seeds_0M_20260804_180807.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_024/cbam_experiment_C_litmus_20260804_180755/plots/cbam_C_litmus_1seeds_0M_20260804_180807.pkl
+  [dup]  seed 25: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_025/cbam_experiment_C_litmus_20260804_180757/plots/cbam_C_litmus_1seeds_0M_20260804_180810.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_025/cbam_experiment_C_litmus_20260804_180758/plots/cbam_C_litmus_1seeds_0M_20260804_180810.pkl
+  [dup]  seed 28: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_028/cbam_experiment_C_litmus_20260804_180830/plots/cbam_C_litmus_1seeds_0M_20260804_180843.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_028/cbam_experiment_C_litmus_20260804_180831/plots/cbam_C_litmus_1seeds_0M_20260804_180843.pkl
+  [dup]  seed 29: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_029/cbam_experiment_C_litmus_20260804_180838/plots/cbam_C_litmus_1seeds_0M_20260804_180851.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_029/cbam_experiment_C_litmus_20260804_180839/plots/cbam_C_litmus_1seeds_0M_20260804_180851.pkl
+  [dup]  seed 31: kept newer
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_031/cbam_experiment_C_litmus_20260804_180902/plots/cbam_C_litmus_1seeds_0M_20260804_180916.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_031/cbam_experiment_C_litmus_20260804_180903/plots/cbam_C_litmus_1seeds_0M_20260804_180916.pkl
+  [dup]  seed 32: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_032/cbam_experiment_C_litmus_20260804_180923/plots/cbam_C_litmus_1seeds_0M_20260804_180937.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_032/cbam_experiment_C_litmus_20260804_180924/plots/cbam_C_litmus_1seeds_0M_20260804_180937.pkl
+  [dup]  seed 35: kept newer
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_035/cbam_experiment_C_litmus_20260804_182608/plots/cbam_C_litmus_1seeds_0M_20260804_182621.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_035/cbam_experiment_C_litmus_20260804_182609/plots/cbam_C_litmus_1seeds_0M_20260804_182621.pkl
+  [dup]  seed 36: kept newer
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_036/cbam_experiment_C_litmus_20260804_183011/plots/cbam_C_litmus_1seeds_0M_20260804_183024.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_036/cbam_experiment_C_litmus_20260804_183012/plots/cbam_C_litmus_1seeds_0M_20260804_183024.pkl
+  [dup]  seed 38: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_038/cbam_experiment_C_litmus_20260804_183052/plots/cbam_C_litmus_1seeds_0M_20260804_183105.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_038/cbam_experiment_C_litmus_20260804_183053/plots/cbam_C_litmus_1seeds_0M_20260804_183105.pkl
+  [dup]  seed 39: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_039/cbam_experiment_C_litmus_20260804_183059/plots/cbam_C_litmus_1seeds_0M_20260804_183112.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_039/cbam_experiment_C_litmus_20260804_183100/plots/cbam_C_litmus_1seeds_0M_20260804_183112.pkl
+  [dup]  seed 40: kept newer
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_040/cbam_experiment_C_litmus_20260804_183111/plots/cbam_C_litmus_1seeds_0M_20260804_183124.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_040/cbam_experiment_C_litmus_20260804_183112/plots/cbam_C_litmus_1seeds_0M_20260804_183124.pkl
+  [dup]  seed 41: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_041/cbam_experiment_C_litmus_20260804_183114/plots/cbam_C_litmus_1seeds_0M_20260804_183127.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_041/cbam_experiment_C_litmus_20260804_183115/plots/cbam_C_litmus_1seeds_0M_20260804_183127.pkl
+  [dup]  seed 42: kept newer
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_042/cbam_experiment_C_litmus_20260804_183135/plots/cbam_C_litmus_1seeds_0M_20260804_183148.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_042/cbam_experiment_C_litmus_20260804_183136/plots/cbam_C_litmus_1seeds_0M_20260804_183148.pkl
+  [dup]  seed 43: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_043/cbam_experiment_C_litmus_20260804_183155/plots/cbam_C_litmus_1seeds_0M_20260804_183207.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_043/cbam_experiment_C_litmus_20260804_183156/plots/cbam_C_litmus_1seeds_0M_20260804_183207.pkl
+  [dup]  seed 44: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_044/cbam_experiment_C_litmus_20260804_183227/plots/cbam_C_litmus_1seeds_0M_20260804_183240.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_044/cbam_experiment_C_litmus_20260804_183228/plots/cbam_C_litmus_1seeds_0M_20260804_183240.pkl
+  [dup]  seed 46: kept newer
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_046/cbam_experiment_C_litmus_20260804_183236/plots/cbam_C_litmus_1seeds_0M_20260804_183249.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_046/cbam_experiment_C_litmus_20260804_183237/plots/cbam_C_litmus_1seeds_0M_20260804_183249.pkl
+  [dup]  seed 47: kept newer
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_047/cbam_experiment_C_litmus_20260804_184813/plots/cbam_C_litmus_1seeds_0M_20260804_184826.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_047/cbam_experiment_C_litmus_20260804_184814/plots/cbam_C_litmus_1seeds_0M_20260804_184826.pkl
+  [dup]  seed 48: kept existing
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_048/cbam_experiment_C_litmus_20260804_185235/plots/cbam_C_litmus_1seeds_0M_20260804_185248.pkl
+           cbam/experiment_results/C_litmus_sweep_20260804_172305/seed_048/cbam_experiment_C_litmus_20260804_185236/plots/cbam_C_litmus_1seeds_0M_20260804_185248.pkl
+
+  Merged pkl  → cbam/experiment_results/C_litmus_sweep_20260804_172305/merged/cbam_C_litmus_merged_50seeds_20260804_191502.pkl
+  Merged plot → cbam/experiment_results/C_litmus_sweep_20260804_172305/merged/cbam_C_litmus_merged_50seeds_20260804_191502.png
+
+==================================================================
+  EXPERIMENT C — MERGED MULTI-SEED SUMMARY
+==================================================================
+  Runs merged: 86  |  Seeds: 50
+  Timesteps:   500,000
+  Total compute: 31.9h summed over jobs
+
+  C1     49/50  seeds pass  ( 98.0%)  PASS
+
+  Overall criterion (all tests majority-pass): PASS
+
+merged outputs → cbam/experiment_results/C_litmus_sweep_20260804_172305/merged

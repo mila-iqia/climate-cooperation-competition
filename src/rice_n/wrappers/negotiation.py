@@ -66,8 +66,6 @@ class Negotiation(RiceWrapper):
         }
 
     def evaluate(self, state, decisions):
-        # BUG, kept from rice_jax (PENDING_FIXES.md 4.8): new proposals made in this step
-        # replace the ones that were observed. Delete this line to fix it.
         state = self.propose(state, decisions)
 
         # [proposer, receiver]

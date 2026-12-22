@@ -1,0 +1,809 @@
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jax/_src/compiler.py:774: UserWarning: Error reading persistent compilation cache entry for 'jit_log': RuntimeError: Please install the `filelock` package to set `jax_compilation_cache_max_size`
+  warnings.warn(
+Traceback (most recent call last):
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 429, in <module>
+    main()
+    ~~~~^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 355, in main
+    all_results = run_all_seeds(seeds, tests, timesteps)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 155, in run_all_seeds
+    seed_results.update(_run_conditioning_suite(cond_key, cond_tests))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 105, in _run_conditioning_suite
+    passed, data = _cond.run_c1(keys[0])
+                   ~~~~~~~~~~~~^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 332, in run_c1
+    agent, csv_path = _train("c1_export_cond", env, key, num_iters)
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 213, in _train
+    ppo = ppo.train(key, env)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_module/_prebuilt.py", line 91, in __call__
+    return self.func(*self.args, *args, **kwargs, **self.keywords)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 209, in __call__
+    return _call(self, False, args, kwargs)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 263, in _call
+    marker, _, _ = out = jit_wrapper._cached(
+                         ~~~~~~~~~~~~~~~~~~~^
+        dynamic_donate, dynamic_nodonate, static
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/ppo.py", line 119, in train
+    runner_state, _metrics = jax.lax.scan(
+                             ~~~~~~~~~~~~^
+        train_iteration_fn, runner_state, jnp.arange(self.num_iterations)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/core/_logging.py", line 94, in wrapper
+    result = func(carry, x)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/rice_jax/training/monitor.py", line 58, in train_iteration
+    runner_state, metric = PPO.train_iteration(
+                           ~~~~~~~~~~~~~~~~~~~^
+        runner_state, train_iter, env=env
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: PPO.train_iteration() missing 1 required positional argument: 'train_iter'
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 429, in <module>
+    main()
+    ~~~~^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 355, in main
+    all_results = run_all_seeds(seeds, tests, timesteps)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 155, in run_all_seeds
+    seed_results.update(_run_conditioning_suite(cond_key, cond_tests))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 105, in _run_conditioning_suite
+    passed, data = _cond.run_c1(keys[0])
+                   ~~~~~~~~~~~~^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 332, in run_c1
+    agent, csv_path = _train("c1_export_cond", env, key, num_iters)
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 213, in _train
+    ppo = ppo.train(key, env)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_module/_prebuilt.py", line 91, in __call__
+    return self.func(*self.args, *args, **kwargs, **self.keywords)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 209, in __call__
+    return _call(self, False, args, kwargs)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 263, in _call
+    marker, _, _ = out = jit_wrapper._cached(
+                         ~~~~~~~~~~~~~~~~~~~^
+        dynamic_donate, dynamic_nodonate, static
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/ppo.py", line 119, in train
+    runner_state, _metrics = jax.lax.scan(
+                             ~~~~~~~~~~~~^
+        train_iteration_fn, runner_state, jnp.arange(self.num_iterations)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/core/_logging.py", line 94, in wrapper
+    result = func(carry, x)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/rice_jax/training/monitor.py", line 58, in train_iteration
+    runner_state, metric = PPO.train_iteration(
+                           ~~~~~~~~~~~~~~~~~~~^
+        runner_state, train_iter, env=env
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: PPO.train_iteration() missing 1 required positional argument: 'train_iter'
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 429, in <module>
+    main()
+    ~~~~^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 355, in main
+    all_results = run_all_seeds(seeds, tests, timesteps)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 155, in run_all_seeds
+    seed_results.update(_run_conditioning_suite(cond_key, cond_tests))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 105, in _run_conditioning_suite
+    passed, data = _cond.run_c1(keys[0])
+                   ~~~~~~~~~~~~^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 332, in run_c1
+    agent, csv_path = _train("c1_export_cond", env, key, num_iters)
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 213, in _train
+    ppo = ppo.train(key, env)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_module/_prebuilt.py", line 91, in __call__
+    return self.func(*self.args, *args, **kwargs, **self.keywords)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 209, in __call__
+    return _call(self, False, args, kwargs)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 263, in _call
+    marker, _, _ = out = jit_wrapper._cached(
+                         ~~~~~~~~~~~~~~~~~~~^
+        dynamic_donate, dynamic_nodonate, static
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/ppo.py", line 119, in train
+    runner_state, _metrics = jax.lax.scan(
+                             ~~~~~~~~~~~~^
+        train_iteration_fn, runner_state, jnp.arange(self.num_iterations)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/core/_logging.py", line 94, in wrapper
+    result = func(carry, x)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/rice_jax/training/monitor.py", line 58, in train_iteration
+    runner_state, metric = PPO.train_iteration(
+                           ~~~~~~~~~~~~~~~~~~~^
+        runner_state, train_iter, env=env
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: PPO.train_iteration() missing 1 required positional argument: 'train_iter'
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Traceback (most recent call last):
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 429, in <module>
+    main()
+    ~~~~^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 355, in main
+    all_results = run_all_seeds(seeds, tests, timesteps)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 155, in run_all_seeds
+    seed_results.update(_run_conditioning_suite(cond_key, cond_tests))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 105, in _run_conditioning_suite
+    passed, data = _cond.run_c1(keys[0])
+                   ~~~~~~~~~~~~^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 332, in run_c1
+    agent, csv_path = _train("c1_export_cond", env, key, num_iters)
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 213, in _train
+    ppo = ppo.train(key, env)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_module/_prebuilt.py", line 91, in __call__
+    return self.func(*self.args, *args, **kwargs, **self.keywords)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 209, in __call__
+    return _call(self, False, args, kwargs)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 263, in _call
+    marker, _, _ = out = jit_wrapper._cached(
+                         ~~~~~~~~~~~~~~~~~~~^
+        dynamic_donate, dynamic_nodonate, static
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/ppo.py", line 119, in train
+    runner_state, _metrics = jax.lax.scan(
+                             ~~~~~~~~~~~~^
+        train_iteration_fn, runner_state, jnp.arange(self.num_iterations)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/core/_logging.py", line 94, in wrapper
+    result = func(carry, x)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/rice_jax/training/monitor.py", line 58, in train_iteration
+    runner_state, metric = PPO.train_iteration(
+                           ~~~~~~~~~~~~~~~~~~~^
+        runner_state, train_iter, env=env
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: PPO.train_iteration() missing 1 required positional argument: 'train_iter'
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Traceback (most recent call last):
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 429, in <module>
+    main()
+    ~~~~^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 355, in main
+    all_results = run_all_seeds(seeds, tests, timesteps)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 155, in run_all_seeds
+    seed_results.update(_run_conditioning_suite(cond_key, cond_tests))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 105, in _run_conditioning_suite
+    passed, data = _cond.run_c1(keys[0])
+                   ~~~~~~~~~~~~^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 332, in run_c1
+    agent, csv_path = _train("c1_export_cond", env, key, num_iters)
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 213, in _train
+    ppo = ppo.train(key, env)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_module/_prebuilt.py", line 91, in __call__
+    return self.func(*self.args, *args, **kwargs, **self.keywords)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 209, in __call__
+    return _call(self, False, args, kwargs)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 263, in _call
+    marker, _, _ = out = jit_wrapper._cached(
+                         ~~~~~~~~~~~~~~~~~~~^
+        dynamic_donate, dynamic_nodonate, static
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/ppo.py", line 119, in train
+    runner_state, _metrics = jax.lax.scan(
+                             ~~~~~~~~~~~~^
+        train_iteration_fn, runner_state, jnp.arange(self.num_iterations)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/core/_logging.py", line 94, in wrapper
+    result = func(carry, x)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/rice_jax/training/monitor.py", line 58, in train_iteration
+    runner_state, metric = PPO.train_iteration(
+                           ~~~~~~~~~~~~~~~~~~~^
+        runner_state, train_iter, env=env
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: PPO.train_iteration() missing 1 required positional argument: 'train_iter'
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Traceback (most recent call last):
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 429, in <module>
+    main()
+    ~~~~^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 355, in main
+    all_results = run_all_seeds(seeds, tests, timesteps)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 155, in run_all_seeds
+    seed_results.update(_run_conditioning_suite(cond_key, cond_tests))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 105, in _run_conditioning_suite
+    passed, data = _cond.run_c1(keys[0])
+                   ~~~~~~~~~~~~^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 332, in run_c1
+    agent, csv_path = _train("c1_export_cond", env, key, num_iters)
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 213, in _train
+    ppo = ppo.train(key, env)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_module/_prebuilt.py", line 91, in __call__
+    return self.func(*self.args, *args, **kwargs, **self.keywords)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 209, in __call__
+    return _call(self, False, args, kwargs)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 263, in _call
+    marker, _, _ = out = jit_wrapper._cached(
+                         ~~~~~~~~~~~~~~~~~~~^
+        dynamic_donate, dynamic_nodonate, static
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/ppo.py", line 119, in train
+    runner_state, _metrics = jax.lax.scan(
+                             ~~~~~~~~~~~~^
+        train_iteration_fn, runner_state, jnp.arange(self.num_iterations)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/core/_logging.py", line 94, in wrapper
+    result = func(carry, x)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/rice_jax/training/monitor.py", line 58, in train_iteration
+    runner_state, metric = PPO.train_iteration(
+                           ~~~~~~~~~~~~~~~~~~~^
+        runner_state, train_iter, env=env
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: PPO.train_iteration() missing 1 required positional argument: 'train_iter'
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Traceback (most recent call last):
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 429, in <module>
+    main()
+    ~~~~^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 355, in main
+    all_results = run_all_seeds(seeds, tests, timesteps)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 155, in run_all_seeds
+    seed_results.update(_run_conditioning_suite(cond_key, cond_tests))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 105, in _run_conditioning_suite
+    passed, data = _cond.run_c1(keys[0])
+                   ~~~~~~~~~~~~^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 332, in run_c1
+    agent, csv_path = _train("c1_export_cond", env, key, num_iters)
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 213, in _train
+    ppo = ppo.train(key, env)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_module/_prebuilt.py", line 91, in __call__
+    return self.func(*self.args, *args, **kwargs, **self.keywords)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 209, in __call__
+    return _call(self, False, args, kwargs)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 263, in _call
+    marker, _, _ = out = jit_wrapper._cached(
+                         ~~~~~~~~~~~~~~~~~~~^
+        dynamic_donate, dynamic_nodonate, static
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/ppo.py", line 119, in train
+    runner_state, _metrics = jax.lax.scan(
+                             ~~~~~~~~~~~~^
+        train_iteration_fn, runner_state, jnp.arange(self.num_iterations)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/core/_logging.py", line 94, in wrapper
+    result = func(carry, x)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/rice_jax/training/monitor.py", line 58, in train_iteration
+    runner_state, metric = PPO.train_iteration(
+                           ~~~~~~~~~~~~~~~~~~~^
+        runner_state, train_iter, env=env
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: PPO.train_iteration() missing 1 required positional argument: 'train_iter'
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Traceback (most recent call last):
+Traceback (most recent call last):
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 429, in <module>
+    main()
+    ~~~~^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 355, in main
+    all_results = run_all_seeds(seeds, tests, timesteps)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 155, in run_all_seeds
+    seed_results.update(_run_conditioning_suite(cond_key, cond_tests))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 105, in _run_conditioning_suite
+    passed, data = _cond.run_c1(keys[0])
+                   ~~~~~~~~~~~~^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 332, in run_c1
+    agent, csv_path = _train("c1_export_cond", env, key, num_iters)
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 213, in _train
+    ppo = ppo.train(key, env)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_module/_prebuilt.py", line 91, in __call__
+    return self.func(*self.args, *args, **kwargs, **self.keywords)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 209, in __call__
+    return _call(self, False, args, kwargs)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 263, in _call
+    marker, _, _ = out = jit_wrapper._cached(
+                         ~~~~~~~~~~~~~~~~~~~^
+        dynamic_donate, dynamic_nodonate, static
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/ppo.py", line 119, in train
+    runner_state, _metrics = jax.lax.scan(
+                             ~~~~~~~~~~~~^
+        train_iteration_fn, runner_state, jnp.arange(self.num_iterations)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/core/_logging.py", line 94, in wrapper
+    result = func(carry, x)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/rice_jax/training/monitor.py", line 58, in train_iteration
+    runner_state, metric = PPO.train_iteration(
+                           ~~~~~~~~~~~~~~~~~~~^
+        runner_state, train_iter, env=env
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: PPO.train_iteration() missing 1 required positional argument: 'train_iter'
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 429, in <module>
+    main()
+    ~~~~^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 355, in main
+    all_results = run_all_seeds(seeds, tests, timesteps)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 155, in run_all_seeds
+    seed_results.update(_run_conditioning_suite(cond_key, cond_tests))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 105, in _run_conditioning_suite
+    passed, data = _cond.run_c1(keys[0])
+                   ~~~~~~~~~~~~^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 332, in run_c1
+    agent, csv_path = _train("c1_export_cond", env, key, num_iters)
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 213, in _train
+    ppo = ppo.train(key, env)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_module/_prebuilt.py", line 91, in __call__
+    return self.func(*self.args, *args, **kwargs, **self.keywords)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 209, in __call__
+    return _call(self, False, args, kwargs)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 263, in _call
+    marker, _, _ = out = jit_wrapper._cached(
+                         ~~~~~~~~~~~~~~~~~~~^
+        dynamic_donate, dynamic_nodonate, static
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/ppo.py", line 119, in train
+    runner_state, _metrics = jax.lax.scan(
+                             ~~~~~~~~~~~~^
+        train_iteration_fn, runner_state, jnp.arange(self.num_iterations)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/core/_logging.py", line 94, in wrapper
+    result = func(carry, x)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/rice_jax/training/monitor.py", line 58, in train_iteration
+    runner_state, metric = PPO.train_iteration(
+                           ~~~~~~~~~~~~~~~~~~~^
+        runner_state, train_iter, env=env
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: PPO.train_iteration() missing 1 required positional argument: 'train_iter'
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Traceback (most recent call last):
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 429, in <module>
+    main()
+    ~~~~^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 355, in main
+    all_results = run_all_seeds(seeds, tests, timesteps)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 155, in run_all_seeds
+    seed_results.update(_run_conditioning_suite(cond_key, cond_tests))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 105, in _run_conditioning_suite
+    passed, data = _cond.run_c1(keys[0])
+                   ~~~~~~~~~~~~^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 332, in run_c1
+    agent, csv_path = _train("c1_export_cond", env, key, num_iters)
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 213, in _train
+    ppo = ppo.train(key, env)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_module/_prebuilt.py", line 91, in __call__
+    return self.func(*self.args, *args, **kwargs, **self.keywords)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 209, in __call__
+    return _call(self, False, args, kwargs)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 263, in _call
+    marker, _, _ = out = jit_wrapper._cached(
+                         ~~~~~~~~~~~~~~~~~~~^
+        dynamic_donate, dynamic_nodonate, static
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/ppo.py", line 119, in train
+    runner_state, _metrics = jax.lax.scan(
+                             ~~~~~~~~~~~~^
+        train_iteration_fn, runner_state, jnp.arange(self.num_iterations)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/core/_logging.py", line 94, in wrapper
+    result = func(carry, x)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/rice_jax/training/monitor.py", line 58, in train_iteration
+    runner_state, metric = PPO.train_iteration(
+                           ~~~~~~~~~~~~~~~~~~~^
+        runner_state, train_iter, env=env
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: PPO.train_iteration() missing 1 required positional argument: 'train_iter'
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Traceback (most recent call last):
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 429, in <module>
+    main()
+    ~~~~^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 355, in main
+    all_results = run_all_seeds(seeds, tests, timesteps)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 155, in run_all_seeds
+    seed_results.update(_run_conditioning_suite(cond_key, cond_tests))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 105, in _run_conditioning_suite
+    passed, data = _cond.run_c1(keys[0])
+                   ~~~~~~~~~~~~^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 332, in run_c1
+    agent, csv_path = _train("c1_export_cond", env, key, num_iters)
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 213, in _train
+    ppo = ppo.train(key, env)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_module/_prebuilt.py", line 91, in __call__
+    return self.func(*self.args, *args, **kwargs, **self.keywords)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 209, in __call__
+    return _call(self, False, args, kwargs)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 263, in _call
+    marker, _, _ = out = jit_wrapper._cached(
+                         ~~~~~~~~~~~~~~~~~~~^
+        dynamic_donate, dynamic_nodonate, static
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/ppo.py", line 119, in train
+    runner_state, _metrics = jax.lax.scan(
+                             ~~~~~~~~~~~~^
+        train_iteration_fn, runner_state, jnp.arange(self.num_iterations)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/core/_logging.py", line 94, in wrapper
+    result = func(carry, x)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/rice_jax/training/monitor.py", line 58, in train_iteration
+    runner_state, metric = PPO.train_iteration(
+                           ~~~~~~~~~~~~~~~~~~~^
+        runner_state, train_iter, env=env
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: PPO.train_iteration() missing 1 required positional argument: 'train_iter'
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Traceback (most recent call last):
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 429, in <module>
+    main()
+    ~~~~^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 355, in main
+    all_results = run_all_seeds(seeds, tests, timesteps)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 155, in run_all_seeds
+    seed_results.update(_run_conditioning_suite(cond_key, cond_tests))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 105, in _run_conditioning_suite
+    passed, data = _cond.run_c1(keys[0])
+                   ~~~~~~~~~~~~^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 332, in run_c1
+    agent, csv_path = _train("c1_export_cond", env, key, num_iters)
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 213, in _train
+    ppo = ppo.train(key, env)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_module/_prebuilt.py", line 91, in __call__
+    return self.func(*self.args, *args, **kwargs, **self.keywords)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 209, in __call__
+    return _call(self, False, args, kwargs)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 263, in _call
+    marker, _, _ = out = jit_wrapper._cached(
+                         ~~~~~~~~~~~~~~~~~~~^
+        dynamic_donate, dynamic_nodonate, static
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/ppo.py", line 119, in train
+    runner_state, _metrics = jax.lax.scan(
+                             ~~~~~~~~~~~~^
+        train_iteration_fn, runner_state, jnp.arange(self.num_iterations)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/core/_logging.py", line 94, in wrapper
+    result = func(carry, x)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/rice_jax/training/monitor.py", line 58, in train_iteration
+    runner_state, metric = PPO.train_iteration(
+                           ~~~~~~~~~~~~~~~~~~~^
+        runner_state, train_iter, env=env
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: PPO.train_iteration() missing 1 required positional argument: 'train_iter'
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Traceback (most recent call last):
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 429, in <module>
+    main()
+    ~~~~^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 355, in main
+    all_results = run_all_seeds(seeds, tests, timesteps)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 155, in run_all_seeds
+    seed_results.update(_run_conditioning_suite(cond_key, cond_tests))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 105, in _run_conditioning_suite
+    passed, data = _cond.run_c1(keys[0])
+                   ~~~~~~~~~~~~^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 332, in run_c1
+    agent, csv_path = _train("c1_export_cond", env, key, num_iters)
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 213, in _train
+    ppo = ppo.train(key, env)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_module/_prebuilt.py", line 91, in __call__
+    return self.func(*self.args, *args, **kwargs, **self.keywords)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 209, in __call__
+    return _call(self, False, args, kwargs)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 263, in _call
+    marker, _, _ = out = jit_wrapper._cached(
+                         ~~~~~~~~~~~~~~~~~~~^
+        dynamic_donate, dynamic_nodonate, static
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/ppo.py", line 119, in train
+    runner_state, _metrics = jax.lax.scan(
+                             ~~~~~~~~~~~~^
+        train_iteration_fn, runner_state, jnp.arange(self.num_iterations)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/core/_logging.py", line 94, in wrapper
+    result = func(carry, x)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/rice_jax/training/monitor.py", line 58, in train_iteration
+    runner_state, metric = PPO.train_iteration(
+                           ~~~~~~~~~~~~~~~~~~~^
+        runner_state, train_iter, env=env
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: PPO.train_iteration() missing 1 required positional argument: 'train_iter'
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Traceback (most recent call last):
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 429, in <module>
+    main()
+    ~~~~^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 355, in main
+    all_results = run_all_seeds(seeds, tests, timesteps)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 155, in run_all_seeds
+    seed_results.update(_run_conditioning_suite(cond_key, cond_tests))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 105, in _run_conditioning_suite
+    passed, data = _cond.run_c1(keys[0])
+                   ~~~~~~~~~~~~^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 332, in run_c1
+    agent, csv_path = _train("c1_export_cond", env, key, num_iters)
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 213, in _train
+    ppo = ppo.train(key, env)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_module/_prebuilt.py", line 91, in __call__
+    return self.func(*self.args, *args, **kwargs, **self.keywords)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 209, in __call__
+    return _call(self, False, args, kwargs)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 263, in _call
+    marker, _, _ = out = jit_wrapper._cached(
+                         ~~~~~~~~~~~~~~~~~~~^
+        dynamic_donate, dynamic_nodonate, static
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/ppo.py", line 119, in train
+    runner_state, _metrics = jax.lax.scan(
+                             ~~~~~~~~~~~~^
+        train_iteration_fn, runner_state, jnp.arange(self.num_iterations)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/core/_logging.py", line 94, in wrapper
+    result = func(carry, x)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/rice_jax/training/monitor.py", line 58, in train_iteration
+    runner_state, metric = PPO.train_iteration(
+                           ~~~~~~~~~~~~~~~~~~~^
+        runner_state, train_iter, env=env
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: PPO.train_iteration() missing 1 required positional argument: 'train_iter'
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Traceback (most recent call last):
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 429, in <module>
+    main()
+    ~~~~^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 355, in main
+    all_results = run_all_seeds(seeds, tests, timesteps)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 155, in run_all_seeds
+    seed_results.update(_run_conditioning_suite(cond_key, cond_tests))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 105, in _run_conditioning_suite
+    passed, data = _cond.run_c1(keys[0])
+                   ~~~~~~~~~~~~^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 332, in run_c1
+    agent, csv_path = _train("c1_export_cond", env, key, num_iters)
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 213, in _train
+    ppo = ppo.train(key, env)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_module/_prebuilt.py", line 91, in __call__
+    return self.func(*self.args, *args, **kwargs, **self.keywords)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 209, in __call__
+    return _call(self, False, args, kwargs)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 263, in _call
+    marker, _, _ = out = jit_wrapper._cached(
+                         ~~~~~~~~~~~~~~~~~~~^
+        dynamic_donate, dynamic_nodonate, static
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/ppo.py", line 119, in train
+    runner_state, _metrics = jax.lax.scan(
+                             ~~~~~~~~~~~~^
+        train_iteration_fn, runner_state, jnp.arange(self.num_iterations)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/core/_logging.py", line 94, in wrapper
+    result = func(carry, x)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/rice_jax/training/monitor.py", line 58, in train_iteration
+    runner_state, metric = PPO.train_iteration(
+                           ~~~~~~~~~~~~~~~~~~~^
+        runner_state, train_iter, env=env
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: PPO.train_iteration() missing 1 required positional argument: 'train_iter'
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+Traceback (most recent call last):
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 429, in <module>
+    main()
+    ~~~~^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 355, in main
+    all_results = run_all_seeds(seeds, tests, timesteps)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 155, in run_all_seeds
+    seed_results.update(_run_conditioning_suite(cond_key, cond_tests))
+                        ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_experiment_C_litmus.py", line 105, in _run_conditioning_suite
+    passed, data = _cond.run_c1(keys[0])
+                   ~~~~~~~~~~~~^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 332, in run_c1
+    agent, csv_path = _train("c1_export_cond", env, key, num_iters)
+                      ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/cbam/drivers/cbam_litmus_conditioning.py", line 213, in _train
+    ppo = ppo.train(key, env)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_module/_prebuilt.py", line 91, in __call__
+    return self.func(*self.args, *args, **kwargs, **self.keywords)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 209, in __call__
+    return _call(self, False, args, kwargs)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/equinox/_jit.py", line 263, in _call
+    marker, _, _ = out = jit_wrapper._cached(
+                         ~~~~~~~~~~~~~~~~~~~^
+        dynamic_donate, dynamic_nodonate, static
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/ppo.py", line 119, in train
+    runner_state, _metrics = jax.lax.scan(
+                             ~~~~~~~~~~~~^
+        train_iteration_fn, runner_state, jnp.arange(self.num_iterations)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/.venv/lib/python3.13/site-packages/jaxnasium/algorithms/core/_logging.py", line 94, in wrapper
+    result = func(carry, x)
+  File "/var/scratch/kponse/projects/rice/climate-cooperation-competition/rice_jax/rice_jax/training/monitor.py", line 58, in train_iteration
+    runner_state, metric = PPO.train_iteration(
+                           ~~~~~~~~~~~~~~~~~~~^
+        runner_state, train_iter, env=env
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+TypeError: PPO.train_iteration() missing 1 required positional argument: 'train_iter'
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+srun: error: node103: task 15: Exited with exit code 1
+srun: error: node103: tasks 3,11: Exited with exit code 1
+srun: error: node103: tasks 5,13: Exited with exit code 1
+srun: error: node103: tasks 8-9: Exited with exit code 1
+srun: error: node103: tasks 6,12: Exited with exit code 1
+srun: error: node103: tasks 0,4,10: Exited with exit code 1
+srun: error: node103: tasks 1-2: Exited with exit code 1
+srun: error: node103: task 7: Exited with exit code 1
+srun: error: node103: task 14: Exited with exit code 1
