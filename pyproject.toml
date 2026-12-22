@@ -1,0 +1,37 @@
+[project]
+name = "rice_n"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Koen Ponse", email = "k.ponse@liacs.leidenuniv.nl" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "jax>=0.11.2",
+    "equinox>=0.13.8",
+    "jaxnasium>=0.1.0",
+    "numpy>=2.4",
+    "optimistix>=0.1.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+cuda = ["jax[cuda13]>=0.11.2"]
+
+[project.scripts]
+rice_n = "rice_n:main"
+
+[dependency-groups]
+dev = ["pytest>=9.0"]
+
+[tool.uv]
+# TEMPORARY
+constraint-dependencies = ["jax==0.11.2", "jaxlib==0.11.2"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
