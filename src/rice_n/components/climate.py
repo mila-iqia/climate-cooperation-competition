@@ -18,7 +18,7 @@ GTCO2_PER_YEAR_TO_GTC_PER_STEP = 1.36388  # 5 / 3.67
 
 class CarbonModel(eqx.Module):
     def initial_state(self, params: RiceParams) -> dict:
-        """Every carbon model has all entries (they are observed by the agents)."""
+        """Every carbon model has all entries, also those it does not use."""
         reservoirs = jnp.array(
             [params.xM_R1_0, params.xM_R2_0, params.xM_R3_0, params.xM_R4_0]
         )
@@ -43,6 +43,10 @@ class CarbonModel(eqx.Module):
     def step(self, params: RiceParams, state: dict, emissions: Array) -> dict:
         """`emissions`: industrial emissions per region, in GtCO2 per year."""
 
+    @abstractmethod
+    def features(self, state: dict) -> dict:
+        """What all regions observe."""
+
     def land_emissions(self, params: RiceParams, state: dict) -> Array:
         """Land use emissions, split equally over the regions."""
         return (
@@ -65,6 +69,9 @@ class DiceCarbon(CarbonModel):
                 + jnp.dot(jnp.asarray(params.xB_M), total)
             ),
         }
+
+    def features(self, state):
+        return {k: state[k] for k in ("global_carbon_mass", "global_land_emissions")}
 
 
 class FairCarbon(CarbonModel):
@@ -129,12 +136,30 @@ class FairCarbon(CarbonModel):
             .set(params.xM_AT_1750 + in_atmosphere),
         }
 
+    def features(self, state):
+        names = (
+            "global_land_emissions",
+            "global_emissions",
+            "global_alpha",
+            "global_carbon_reservoirs",
+            "global_cumulative_emissions",
+            "global_cumulative_land_emissions",
+            "global_acc_pert_carb_stock",
+        )
+        atmosphere = state["global_carbon_mass"][0]
+        return {"global_carbon_mass": atmosphere, **{k: state[k] for k in names}}
+
 
 class AR5Carbon(FairCarbon):
     """FaIR without the feedback on the time scales."""
 
     def alpha(self, params, state, share, tau):
         return 1.0
+
+    def features(self, state):
+        features = super().features(state)
+        del features["global_alpha"]
+        return features
 
 
 class DFairCarbon(FairCarbon):
@@ -181,6 +206,11 @@ class TemperatureModel(eqx.Module):
     @abstractmethod
     def step(self, params: RiceParams, state: dict, carbon_mass: Array) -> dict:
         """`carbon_mass`: the new `global_carbon_mass`; `state` still has the old one."""
+
+    def features(self, state: dict) -> dict:
+        """What all regions observe."""
+        names = ("global_temperature", "global_exogenous_emissions")
+        return {k: state[k] for k in names}
 
     def forcing(
         self, params: RiceParams, state: dict, carbon_mass: Array
@@ -250,4 +280,11 @@ class DFairTemperature(TemperatureModel):
             "global_exogenous_emissions": exogenous,
             "global_temperature_boxes": boxes,
             "global_temperature": jnp.array([jnp.sum(boxes), 0]),
+        }
+
+    def features(self, state):
+        return {
+            **super().features(state),
+            "global_temperature": state["global_temperature"][0],
+            "global_temperature_boxes": state["global_temperature_boxes"],
         }

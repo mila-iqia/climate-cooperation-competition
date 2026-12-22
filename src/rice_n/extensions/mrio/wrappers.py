@@ -100,8 +100,7 @@ class CBAMClubs(Negotiation):
     def action_masks(self, state):
         n, num_levels = self.num_regions, self.num_action_levels
         masks = self._env.action_masks(state)
-        floor = state["minimum_mitigation_rate_all_regions"][:, None] * num_levels
-        allowed = jnp.arange(num_levels) >= floor
+        allowed = self.levels_from(state["minimum_mitigation_rate_all_regions"])
         return {
             **masks,
             "mitigation_rate": masks["mitigation_rate"] & allowed,

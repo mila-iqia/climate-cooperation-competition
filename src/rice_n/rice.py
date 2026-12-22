@@ -64,7 +64,6 @@ class Rice(RiceBase):
             "savings_all_regions": p.xsaving_0,
             "mitigation_rates_all_regions": p.xmitigation_0,
             "capital_all_regions": p.xK_0,
-            "capital_depreciation_all_regions": zeros,
             "labor_all_regions": p.xL_0,
             "production_factor_all_regions": p.xA_0,
             "intensity_all_regions": p.xsigma_0,
@@ -156,21 +155,12 @@ class Rice(RiceBase):
         }
 
     def features(self, state):
-        seen_by_all = [
-            "activity_timestep",
-            "global_temperature",
-            "global_carbon_mass",
-            "global_exogenous_emissions",
-            "global_land_emissions",
-            "global_temperature_boxes",
-            "global_carbon_reservoirs",
-            "global_cumulative_emissions",
-            "global_cumulative_land_emissions",
-            "global_alpha",
-            "global_emissions",
-            "global_acc_pert_carb_stock",
-            "mitigation_rates_all_regions",
-        ]
+        seen_by_all = {
+            "activity_timestep": state["activity_timestep"],
+            "mitigation_rates_all_regions": state["mitigation_rates_all_regions"],
+            **self.carbon.features(state),
+            **self.temperature.features(state),
+        }
         seen_by_region_itself = [
             "production_factor_all_regions",
             "intensity_all_regions",
@@ -179,7 +169,6 @@ class Rice(RiceBase):
             "production_all_regions",
             "utility_all_regions",
             "capital_all_regions",
-            "capital_depreciation_all_regions",
             "labor_all_regions",
             "gross_output_all_regions",
             "investment_all_regions",
@@ -187,7 +176,7 @@ class Rice(RiceBase):
         ]
         n = self.num_regions
         return {
-            **{k: jnp.tile(state[k].reshape(1, -1), (n, 1)) for k in seen_by_all},
+            **{k: jnp.tile(v.reshape(1, -1), (n, 1)) for k, v in seen_by_all.items()},
             **{k: state[k].reshape(n, 1) for k in seen_by_region_itself},
         }
 

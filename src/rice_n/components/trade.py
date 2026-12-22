@@ -105,8 +105,8 @@ class BidLimitTrade(TradeModel):
 
         output = state["gross_output_all_regions"]
         investment = state["investment_all_regions"]
-        feasible = jnp.where(
-            output > 0, jnp.clip((output - investment) / output, 0.0, 1.0), 0.0
+        feasible = jnp.where(  # there is no output yet before the first step
+            output > 0, jnp.clip((output - investment) / output, 0.0, 1.0), 1.0
         )
         levels = jnp.arange(num_levels) / num_levels
         return {

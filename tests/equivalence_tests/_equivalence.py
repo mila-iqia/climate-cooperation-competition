@@ -100,18 +100,14 @@ CASES: list[Case] = [
         7,
         {"action_window_size": 1, "preference_for_domestic": 0.9},
     ),
-    # Negotiation protocol (3 env steps per year)
-    Case("negotiation_3_random", 3, {"negotiation_on": True}),
     # Scenarios (subclasses in rice_jax, wrappers in rice_n)
     Case("club_3_random", 3, scenario="BasicClub"),
     Case("club_20_random", 20, {"action_window_size": 1}, scenario="BasicClub"),
-    Case("club_negotiation_3_random", 3, {"negotiation_on": True, "club_mitigation_rate": 6}, scenario="BasicClub"),
     Case("max_export_3_random", 3, scenario="MaxExport"),
     Case("max_export_7_random", 7, {"action_window_size": 1}, scenario="MaxExport"),
     Case("max_export_fixed_savings_3_random", 3, scenario="MaxExportFixedSavings"),
-    Case("ambition_3_random", 3, {"negotiation_on": True}, scenario="BasicClubTariffAmbition"),
-    Case("ambition_7_random", 7, {"negotiation_on": True, "action_window_size": 1}, scenario="BasicClubTariffAmbition"),
-    Case("ambition_fixed_savings_3_random", 3, {"negotiation_on": True}, scenario="BasicClubTariffAmbitionFixedSavings"),
+    # NOTE: Negotiation and BasicClubTariffAmbition are not covered: rice_n deliberately does
+    # something else (tests/test_rice_n.py tests them).
     # NOTE: OptimalMitigation is not covered: it does nothing in rice_jax
     # (PENDING_FOR_REFACTOR.md D2).
     # NOTE: relative_reward_mode=True is not covered: it crashes at construction in
@@ -251,16 +247,16 @@ def _build_rice_n(case: Case):
         env = wrappers.FixedActions(env, no_trade, keep_in_action_space=True)
     scenario = case.scenario.removesuffix("FixedSavings")
     if case.scenario.endswith("FixedSavings"):
-        keep = scenario == "MaxExport"  # rice_jax does one like this, the other like that
-        env = wrappers.FixedActions(env, {"savings_rate": 0.2}, keep_in_action_space=keep)
-    if kwargs.pop("negotiation_on", False):
-        protocol = {"BasicClubTariffAmbition": wrappers.BasicClubTariffAmbition}
-        env = protocol.get(scenario, wrappers.Negotiation)(env)
+        env = wrappers.FixedActions(env, {"savings_rate": 0.2}, keep_in_action_space=True)
     if window := kwargs.pop("action_window_size", 0):
         env = wrappers.ActionWindow(env, window)
     if scenario == "BasicClub":
         levels = kwargs.pop("club_mitigation_rate", 8)
-        env = wrappers.BasicClub(env, mitigation_rate=levels / env.num_action_levels)
+        env = wrappers.BasicClub(
+            env,
+            mitigation_rate=levels / env.num_action_levels,
+            free_trade_among_members=False,  # does nothing in rice_jax
+        )
     if scenario == "MaxExport":
         env = wrappers.MaxExport(env)
     if kwargs.pop("diff_reward_mode", True):
@@ -268,6 +264,24 @@ def _build_rice_n(case: Case):
     if kwargs:
         raise AdapterNotAvailable(f"not translated to rice_n: {sorted(kwargs)}")
     return env
+
+
+def _rice_jax_observation(env, state: dict, observation: np.ndarray) -> np.ndarray:
+    """Adds the entries that regions only observe in rice_jax, because they never change."""
+    parts, start = {}, 0
+    features = env.features(state)
+    for name in sorted(features):
+        size = features[name].shape[1]
+        parts[name] = observation[start : start + size]
+        start += size
+    assert start == len(observation)
+    parts["capital_depreciation_all_regions"] = np.zeros(1)
+    for name, value in state.items():
+        if name.startswith("global_"):
+            value = np.ravel(value)
+            seen = parts.get(name, value[:0])
+            parts[name] = np.concatenate([seen, value[len(seen) :]])
+    return np.concatenate([parts[name] for name in sorted(parts)]).astype(np.float32)
 
 
 def _rice_n_adapter(case: Case) -> Adapter:
@@ -279,6 +293,7 @@ def _rice_n_adapter(case: Case) -> Adapter:
     # those of the negotiation (constant when it is off)
     n = case.num_regions
     constant = {
+        "capital_depreciation_all_regions": np.zeros(n),
         "import_tariffs": np.zeros((n, n)),
         "normalized_import_bids_all_regions": np.zeros((n, n)),
         "negotiation_stage": np.array(0),
@@ -300,9 +315,6 @@ def _rice_n_adapter(case: Case) -> Adapter:
         extra = _mrio.rice_jax_state(env, state) if is_mrio else {}
         return constant | extra | {k: np.asarray(v) for k, v in state.items()}
 
-    if not is_mrio:
-        return Adapter(reset, step, state_dict, _jym_obs_dict)
-
     def reset_with_state():
         obs, state = reset()
         return (obs, state), state
@@ -313,8 +325,9 @@ def _rice_n_adapter(case: Case) -> Adapter:
 
     def obs_dict(obs_and_state):
         obs, state = obs_and_state
+        to_rice_jax = _mrio.rice_jax_observation if is_mrio else _rice_jax_observation
         return {
-            agent: (_mrio.rice_jax_observation(env, state, vector), masks)
+            agent: (to_rice_jax(env, state, vector), masks)
             for agent, (vector, masks) in _jym_obs_dict(obs).items()
         }
 
@@ -377,7 +390,7 @@ def _eager_switch(index, branches):
     """`jax.lax.switch`, op by op: the real one compiles its branches, also outside jit.
 
     Runs all branches in order, as tracing does. That matters: in rice_jax they change the
-    same dict in place (PENDING_FOR_REFACTOR.md A1).
+    same dict in place.
     """
     # tree.map copies: a later branch may change the dict that an earlier one returned
     results = [jax.tree.map(jnp.asarray, branch()) for branch in branches]

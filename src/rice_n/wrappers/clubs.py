@@ -23,7 +23,7 @@ class BasicClub(RiceWrapper):
         static=True, default=(0, 2, 4, 5, 6, 7, 8, 12, 15)
     )  # regions that don't exist are ignored
     mitigation_rate: float = 0.8
-    free_trade_among_members: bool = eqx.field(static=True, default=False)
+    free_trade_among_members: bool = eqx.field(static=True, default=True)
 
     def __check_init__(self):
         levels = self.num_action_levels
@@ -62,18 +62,18 @@ class BasicClub(RiceWrapper):
 
     def action_masks(self, state):
         masks = self._env.action_masks(state)
-        num_levels, member = self.num_action_levels, self.is_member
-        levels = jnp.arange(num_levels)
-
-        club_level = self.mitigation_rate * num_levels
-        shortfall = club_level - state["mitigation_rates_all_regions"] * num_levels
-        member_tariffs = levels >= shortfall[:, None]  # [partner, level]
+        member = self.is_member
+        shortfall = self.mitigation_rate - state["mitigation_rates_all_regions"]
+        member_tariffs = self.levels_from(shortfall)  # [partner, level]
         if self.free_trade_among_members:
-            member_tariffs = jnp.where(member[:, None], levels == 0, member_tariffs)
+            no_tariff = jnp.arange(self.num_action_levels) == 0
+            member_tariffs = jnp.where(member[:, None], no_tariff, member_tariffs)
         return {
             **masks,
             "mitigation_rate": jnp.where(
-                member[:, None], levels >= club_level, masks["mitigation_rate"]
+                member[:, None],
+                self.levels_from(self.mitigation_rate),
+                masks["mitigation_rate"],
             ),
             "import_tariff": jnp.where(
                 member[:, None, None], member_tariffs, masks["import_tariff"]
@@ -120,9 +120,7 @@ class BasicClubTariffAmbition(Negotiation):
         return {**state, "proposals": decisions["proposal"]}
 
     def evaluate(self, state, decisions):
-        state = self.propose(state, decisions)
-
-        accepted = decisions["proposal_decisions"].T.astype(bool)
+        accepted = decisions["proposal_decisions"].astype(bool)  # [region, proposer]
         return {
             **state,
             "proposal_decisions": accepted,
@@ -147,13 +145,13 @@ class BasicClubTariffAmbition(Negotiation):
     def action_masks(self, state):
         n, num_levels = self.num_regions, self.num_action_levels
         masks = self._env.action_masks(state)
-        levels = jnp.arange(num_levels)
-        floor = state["minimum_mitigation_rate_all_regions"][:, None] * num_levels
-        shortfall = (self.shortfall(state) * num_levels)[:, :, None]
+        allowed = self.levels_from(state["minimum_mitigation_rate_all_regions"])
+        tariffs = self.levels_from(self.shortfall(state))
+        no_tariff = jnp.arange(num_levels) == 0
         return {
             **masks,
-            "mitigation_rate": masks["mitigation_rate"] & (levels >= floor),
-            "import_tariff": jnp.where(shortfall > 0, levels >= shortfall, levels == 0),
+            "mitigation_rate": masks["mitigation_rate"] & allowed,
+            "import_tariff": jnp.where(tariffs[:, :, :1], no_tariff, tariffs),
             "proposal": jnp.ones((n, num_levels), dtype=bool),
             "proposal_decisions": jnp.ones((n, n, 2), dtype=bool),
         }

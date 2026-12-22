@@ -7,8 +7,13 @@ import pytest
 
 from rice_n import Rice, load_params
 from rice_n.components import (
+    AR5Carbon,
     DFairCarbon,
     DFairTemperature,
+    DiceCarbon,
+    DiceTemperature,
+    FairCarbon,
+    FairTemperature,
     NoTrade,
     dice_damages,
     quadratic_damages,
@@ -250,6 +255,85 @@ def test_negotiated_floor_binds(levels):
         np.testing.assert_allclose(state["mitigation_rates_all_regions"], 0.5)
 
 
+def negotiate(env, proposals, answers):
+    """The state after proposing and evaluating; all other decisions are 0."""
+    nothing = {k: jnp.zeros((3, *a.shape)) for k, a in env.actions().items()}
+    _, state = env.reset(KEY)
+    state = env.advance(KEY, state, nothing | proposals)
+    # What regions propose while they evaluate should not matter
+    ignored = {name: jnp.full_like(value, 0.9) for name, value in proposals.items()}
+    answers = {"proposal_decisions": jnp.array(answers)}
+    return env.advance(KEY, state, nothing | ignored | answers)
+
+
+def test_negotiation_binds_to_what_was_accepted():
+    # Region 0 promises 0.2 to region 1, and asks 0.6 from it
+    proposals = {
+        "proposal_promise": jnp.zeros((3, 3)).at[0, 1].set(0.2),
+        "proposal_ask": jnp.zeros((3, 3)).at[0, 1].set(0.6),
+    }
+    env = Negotiation(Rice(PARAMS))
+    accepted = negotiate(env, proposals, [[0, 0, 0], [1, 0, 0], [0, 0, 0]])
+    floor = accepted["minimum_mitigation_rate_all_regions"]
+    np.testing.assert_allclose(floor, [0.2, 0.6, 0.0])
+    rejected = negotiate(env, proposals, [[0, 1, 1], [0, 0, 1], [1, 1, 0]])
+    np.testing.assert_array_equal(rejected["minimum_mitigation_rate_all_regions"], 0)
+
+
+def test_tariff_ambition_binds_to_what_was_accepted():
+    env = BasicClubTariffAmbition(Rice(PARAMS))
+    proposals = {"proposal": jnp.array([0.3, 0.5, 0.7])}
+    # Region 0 accepts the proposal of 1, region 1 those of 0 and 2, region 2 none
+    state = negotiate(env, proposals, [[0, 1, 0], [1, 0, 1], [0, 0, 0]])
+    floor = state["minimum_mitigation_rate_all_regions"]
+    np.testing.assert_allclose(floor, [0.5, 0.7, 0.0])
+
+
+def test_rewards_only_when_the_world_advances():
+    env = Negotiation(Rice(PARAMS))
+    rewards = jnp.stack(list(run_episode(env)[0].values()))
+    stages = rewards.reshape(3, -1, 3)  # [region, step of the world, stage]
+    np.testing.assert_array_equal(stages[:, :, :2], 0)
+    assert (stages[:, :, 2] != 0).any(axis=1).all()
+
+
+@pytest.mark.parametrize("levels", [10, 20, 100])
+def test_levels_from(levels):
+    env = Rice(PARAMS, num_action_levels=levels)
+    rates = jnp.arange(levels) / levels
+    np.testing.assert_array_equal(env.levels_from(rates).argmax(axis=1), range(levels))
+    difference = np.subtract.outer(np.arange(levels), np.arange(levels))
+    lowest = env.levels_from(rates[:, None] - rates).argmax(axis=2)
+    np.testing.assert_array_equal(lowest, np.maximum(difference, 0))
+    # Between two levels: the one above
+    assert env.levels_from(0.501 if levels == 100 else 0.51).argmax() == levels // 2 + 1
+
+
+def test_exports_in_the_first_step():
+    env = Rice(PARAMS)
+    _, state = env.reset(KEY)
+    assert env.action_masks(state)["export_limit"].all()
+    exports = simulate(env, steps=1)["gross_imports"].sum(axis=1)
+    assert (exports > 0).all()
+
+
+@pytest.mark.parametrize(
+    "carbon, temperature",
+    [
+        (DiceCarbon(), DiceTemperature()),
+        (FairCarbon(), FairTemperature()),
+        (DFairCarbon(), DFairTemperature()),
+        (AR5Carbon(), DiceTemperature()),
+    ],
+)
+def test_all_observations_change(carbon, temperature):
+    env = Rice(PARAMS, carbon=carbon, temperature=temperature)
+    features = jax.vmap(env.features)(simulate(env, steps=4))
+    for name, values in features.items():
+        if name != "mitigation_rates_all_regions":  # decided by the regions
+            assert (jnp.ptp(values, axis=0) > 0).all(), name
+
+
 def test_fixed_actions():
     env = FixedActions(Rice(PARAMS), {"savings_rate": 0.23})
     assert "savings_rate" not in env.action_space["region-00"]
@@ -338,6 +422,11 @@ def test_basic_club(levels, free_trade):
     assert (tariffs[1:, 0, 1] >= shortfall - 1e-6).all()
     assert (tariffs[1:, 1] < 0.6 - rates[:-1]).any()  # not a member
     assert (tariffs[:, 0, 2] == 0).all() == free_trade
+
+
+def test_basic_club_has_free_trade_by_default():
+    env = BasicClub(Rice(PARAMS), members=(0, 2))
+    assert env.free_trade_among_members
 
 
 @pytest.mark.parametrize("levels", [10, None])

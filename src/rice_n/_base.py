@@ -51,6 +51,14 @@ class RiceBase(jym.Environment):
     ) -> dict:
         """Anything to log."""
 
+    def levels_from(self, minimum_rate) -> Array:
+        """For action masks: the levels of at least `minimum_rate`, [*minimum_rate.shape, level].
+
+        Has a small tolerance, as rates are rounded: (0.8 - 0.7) * 10 is just above 1.
+        """
+        minimum = jnp.asarray(minimum_rate)[..., None] * self.num_action_levels
+        return jnp.arange(self.num_action_levels) >= minimum - 1e-3
+
     # --- The jaxnasium API, in terms of the above ---
 
     @property

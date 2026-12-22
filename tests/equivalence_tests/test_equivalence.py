@@ -112,8 +112,11 @@ def test_observations(replay):
     _assert_all(*replay, "obs/")
 
 
-def test_action_masks(replay, request):
-    # rice_jax builds these masks with an outdated copy of its base masks, without the
-    # physical limit on exports (PENDING_FOR_REFACTOR.md D4)
-    outdated = "ambition_fixed_savings" in request.node.name and IMPL != "rice_jax"
-    _assert_all(*replay, "mask/", skip="/export_limit" if outdated else "")
+def test_action_masks(replay):
+    golden, actual = replay
+    _assert_all(golden, actual, "mask/", skip="/export_limit")
+    # Before the first output rice_jax allows no exports, rice_n does
+    started = golden["state/gross_output_all_regions"].min(axis=1) > 0
+    for key in _keys(golden, "mask/"):
+        if key.endswith("/export_limit"):
+            _assert_matches(key, actual[key][started], golden[key][started])

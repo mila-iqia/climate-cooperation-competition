@@ -34,12 +34,15 @@ uv run --project refactored_out/rice_jax python tests/equivalence_tests/generate
   into rice_n parts and wrappers. All compatibility code lives there, so rice_n itself carries none.
   Entries that are constant in rice_jax (e.g. the negotiation state when negotiation is off) are filled in
   by the adapter.
+- **Fixed since.** rice_n deliberately differs from rice_jax in:
+  - `Negotiation` and `BasicClubTariffAmbition`, so those cases were removed;
+  - the first step, in which rice_jax allows no exports: `export_limit` masks are compared after it;
+  - observations: the adapter adds the entries that never change, which rice_n no longer has;
+  - `BasicClub`: the adapter switches free trade among members off.
 - **Known gaps (bugs in rice_jax, see `PENDING_FOR_REFACTOR.md`):**
   - `relative_reward_mode=True` crashes at construction, so it isn't covered.
   - FaIR breaks down at the end of the episode, so those cases keep only the first 18 steps.
   - `OptimalMitigation` does nothing, so there is nothing to compare; rice_n does what it was meant to do.
-  - `BasicClubTariffAmbitionFixedSavings` lacks the physical limit on exports in its action masks, so
-    those masks are not compared for that case.
 - **MRIO** (`_mrio.py`): needs the EORA tables in `refactored_out/csv_asset/mrio/`, and is skipped without them.
   Its goldens hold some of that data, so they are not in git: record them with `generate_goldens.py`.
   rice_jax mixes up the sectors (`PENDING_FOR_REFACTOR.md` D7); `scrambled_data` does the same, only for these tests.

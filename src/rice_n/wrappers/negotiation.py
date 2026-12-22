@@ -66,8 +66,6 @@ class Negotiation(RiceWrapper):
         }
 
     def evaluate(self, state, decisions):
-        state = self.propose(state, decisions)
-
         # [proposer, receiver]
         accepted = decisions["proposal_decisions"].T.astype(bool)
         by_proposer = state["promised_mitigation_rate"] * accepted
@@ -79,6 +77,10 @@ class Negotiation(RiceWrapper):
                 jnp.maximum(by_proposer, by_receiver.T), axis=1
             ),
         }
+
+    def rewards(self, state, prev_state):
+        advanced = prev_state["negotiation_stage"] == CLIMATE
+        return jnp.where(advanced, self._env.rewards(state, prev_state), 0.0)
 
     def features(self, state):
         n = self.num_regions
@@ -103,11 +105,11 @@ class Negotiation(RiceWrapper):
         n, num_levels = self.num_regions, self.num_action_levels
         masks = self._env.action_masks(state)
         levels = jnp.arange(num_levels)
-        floor = state["minimum_mitigation_rate_all_regions"][:, None] * num_levels
+        allowed = self.levels_from(state["minimum_mitigation_rate_all_regions"])
         not_self = ~jnp.eye(n, dtype=bool)[:, :, None] | (levels == 0)
         return {
             **masks,
-            "mitigation_rate": masks["mitigation_rate"] & (levels >= floor),
+            "mitigation_rate": masks["mitigation_rate"] & allowed,
             "proposal_ask": not_self,
             "proposal_promise": not_self,
             "proposal_decisions": jnp.ones((n, n, 2), dtype=bool),
