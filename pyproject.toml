@@ -8,26 +8,29 @@ authors = [
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "jax>=0.11.2",
+    "jax>=0.10.2",
     "equinox>=0.13.8",
-    "jaxnasium>=0.1.0",
+    "jaxtyping>=0.3",
     "numpy>=2.4",
     "optimistix>=0.1.0",
     "pyyaml>=6.0",
+    "jaxnasium[algs]>=0.1.3",
+    "matplotlib>=3.7.4",
+    "tyro>=0.9",
 ]
 
 [project.optional-dependencies]
-cuda = ["jax[cuda13]>=0.11.2"]
-
-[project.scripts]
-rice_n = "rice_n:main"
+cuda = ["jax[cuda13]>=0.10.2"]
 
 [dependency-groups]
 dev = ["pytest>=9.0"]
 
 [tool.uv]
 # TEMPORARY
-constraint-dependencies = ["jax==0.11.2", "jaxlib==0.11.2"]
+constraint-dependencies = [
+    "jax==0.11.2; python_version >= '3.12'",
+    "jaxlib==0.11.2; python_version >= '3.12'",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

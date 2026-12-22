@@ -254,3 +254,4 @@ wandb
 dev.py
 
 */saved_models
+/outputs/

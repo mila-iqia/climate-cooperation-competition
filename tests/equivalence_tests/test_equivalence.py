@@ -7,8 +7,7 @@ the rewards, the observations, the action masks and the done flags.
     RICE_EQUIV_IMPL=rice_jax uv run --project rice_jax \\
         pytest tests/equivalence_tests                        # self-check of the harness
 
-Cases rice_n cannot express yet are skipped (see `_equivalence._rice_n_adapter`).
-`RICE_EQUIV_EXACT=1` demands bit-identical results instead of a few float32 ulps.
+Results have to be bit-identical.
 """
 
 from __future__ import annotations
@@ -30,11 +29,6 @@ from _equivalence import (
 )
 
 IMPL = os.environ.get("RICE_EQUIV_IMPL", "rice_n")
-EXACT = os.environ.get("RICE_EQUIV_EXACT", "0") == "1"
-# A few float32 ulps; the absolute tolerance is relative to the largest magnitude of the
-# quantity over the episode, so near-zero entries (e.g. trade balances) don't fail on noise.
-RTOL = 0.0 if EXACT else 1e-6
-ATOL_SCALE = 0.0 if EXACT else 1e-6
 
 
 @pytest.fixture(scope="module", params=CASES, ids=lambda c: c.name)
@@ -70,17 +64,9 @@ def _assert_matches(key: str, actual: np.ndarray, expected: np.ndarray) -> None:
     assert actual.shape == expected.shape, (
         f"{key}: shape {actual.shape}, expected {expected.shape}"
     )
-    if expected.dtype == bool or np.issubdtype(expected.dtype, np.integer):
-        bad = actual != expected
-    else:
-        actual = actual.astype(np.float64)
-        expected = expected.astype(np.float64)
-        scale = np.nanmax(np.abs(expected)) if expected.size else 0.0
-        tol = ATOL_SCALE * scale + RTOL * np.abs(expected)
-        bad = ~(
-            (np.abs(actual - expected) <= tol)
-            | (np.isnan(actual) & np.isnan(expected))
-        )
+    bad = actual != expected
+    if expected.dtype.kind == "f":
+        bad &= ~(np.isnan(actual) & np.isnan(expected))
     if not bad.any():
         return
     step = int(np.argwhere(bad)[0][0])
@@ -99,8 +85,8 @@ def _assert_matches(key: str, actual: np.ndarray, expected: np.ndarray) -> None:
     )
 
 
-def _assert_all(golden, actual, prefix):
-    keys = _keys(golden, prefix)
+def _assert_all(golden, actual, prefix, skip=""):
+    keys = [k for k in _keys(golden, prefix) if not (skip and k.endswith(skip))]
     assert keys, f"golden has no {prefix!r} entries"
     missing = [k for k in keys if k not in actual]
     assert not missing, f"{IMPL} does not provide: {missing}"
@@ -126,5 +112,8 @@ def test_observations(replay):
     _assert_all(*replay, "obs/")
 
 
-def test_action_masks(replay):
-    _assert_all(*replay, "mask/")
+def test_action_masks(replay, request):
+    # rice_jax builds these masks with an outdated copy of its base masks, without the
+    # physical limit on exports (PENDING_FIXES.md 4.13)
+    outdated = "ambition_fixed_savings" in request.node.name and IMPL != "rice_jax"
+    _assert_all(*replay, "mask/", skip="/export_limit" if outdated else "")

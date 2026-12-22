@@ -14,6 +14,10 @@ An implementation is plugged in through an *adapter* (`make_adapter`). Adapters 
 the rice_jax-style case description into an env of that implementation and translate its
 states / observations back into rice_jax names, so `rice_n` itself never needs any
 compatibility code.
+
+Nothing is jitted. Then every operation runs by itself, in the order of the source, so
+equal formulas give equal bits and the comparison can be exact. Under jit XLA fuses and
+reorders differently in every program, which moves results by a few ulps.
 """
 
 from __future__ import annotations
@@ -25,14 +29,15 @@ import subprocess
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 # CPU only: goldens are device-specific (GPU results differ in the last bits) and the
 # laptop GPU is often busy. This only works if jax has not been imported yet, so
 # conftest.py and generate_goldens.py set it first; this is a fallback.
 os.environ.setdefault("JAX_PLATFORMS", "cpu")
 
-import equinox as eqx
 import jax
+import jax.numpy as jnp
 import numpy as np
 
 GOLDEN_DIR = Path(__file__).parent / "goldens"
@@ -46,7 +51,8 @@ GOLDEN_DIR = Path(__file__).parent / "goldens"
 class Case:
     """One recorded episode.
 
-    `env_kwargs` are rice_jax `Rice(...)` field names; adapters translate them.
+    `scenario` is the rice_jax class; `env_kwargs` are its field names. Adapters translate
+    both.
     `policy` is "random" (uniform over the actions allowed by the action mask) or
     "fixed" (a deterministic schedule, see `fixed_action`; ignores the mask).
     `num_steps` cuts the episode short (None: until truncated/terminated).
@@ -58,6 +64,7 @@ class Case:
     policy: str = "random"
     seed: int = 0
     num_steps: int | None = None
+    scenario: str = "Rice"
 
 
 CASES: list[Case] = [
@@ -94,6 +101,18 @@ CASES: list[Case] = [
     ),
     # Negotiation protocol (3 env steps per year)
     Case("negotiation_3_random", 3, {"negotiation_on": True}),
+    # Scenarios (subclasses in rice_jax, wrappers in rice_n)
+    Case("club_3_random", 3, scenario="BasicClub"),
+    Case("club_20_random", 20, {"action_window_size": 1}, scenario="BasicClub"),
+    Case("club_negotiation_3_random", 3, {"negotiation_on": True, "club_mitigation_rate": 6}, scenario="BasicClub"),
+    Case("max_export_3_random", 3, scenario="MaxExport"),
+    Case("max_export_7_random", 7, {"action_window_size": 1}, scenario="MaxExport"),
+    Case("max_export_fixed_savings_3_random", 3, scenario="MaxExportFixedSavings"),
+    Case("ambition_3_random", 3, {"negotiation_on": True}, scenario="BasicClubTariffAmbition"),
+    Case("ambition_7_random", 7, {"negotiation_on": True, "action_window_size": 1}, scenario="BasicClubTariffAmbition"),
+    Case("ambition_fixed_savings_3_random", 3, {"negotiation_on": True}, scenario="BasicClubTariffAmbitionFixedSavings"),
+    # NOTE: OptimalMitigation is not covered: it does nothing in rice_jax
+    # (PENDING_FIXES.md 4.1).
     # NOTE: relative_reward_mode=True is not covered: it crashes at construction in
     # rice_jax (PENDING_FIXES.md 1.1).
 ]
@@ -155,25 +174,25 @@ def _jym_obs_dict(obs) -> dict:
 
 def _rice_jax_adapter(case: Case) -> Adapter:
     try:
-        from rice_jax import Rice
+        from rice_jax.core import scenarios
         from rice_jax.utils import load_region_yamls
     except ImportError as e:
         raise AdapterNotAvailable(f"rice_jax not importable: {e}") from e
 
-    env = Rice(
+    env = getattr(scenarios, case.scenario)(
         region_params=load_region_yamls(case.num_regions),
         num_regions=case.num_regions,
         **case.env_kwargs,
     )
     key = jax.random.PRNGKey(case.seed)  # Rice is deterministic; the key is unused
-    reset_env = eqx.filter_jit(env.reset_env)
-    step_env = eqx.filter_jit(env.step_env)
 
     def reset():
-        return reset_env(key)
+        # The reset state holds numpy float64 arrays, which jit would convert
+        obs, state = env.reset_env(key)
+        return obs, jax.tree.map(jnp.asarray, state)
 
     def step(state, actions):
-        (obs, rewards, terminated, truncated, _info), state = step_env(key, state, actions)
+        (obs, rewards, terminated, truncated, _info), state = env.step_env(key, state, actions)
         return obs, rewards, terminated, truncated, state
 
     def state_dict(state):
@@ -182,22 +201,94 @@ def _rice_jax_adapter(case: Case) -> Adapter:
     return Adapter(reset, step, state_dict, _jym_obs_dict)
 
 
-def _rice_n_adapter(case: Case) -> Adapter:
-    """Build the rice_n equivalent of `case`.
+def _build_rice_n(case: Case):
+    """The rice_n env for `case.env_kwargs` (field names of the rice_jax `Rice`)."""
+    from rice_n import Rice, components, load_params, wrappers
 
-    TODO: write this once rice_n has an env. It should
-      - translate `case.env_kwargs` (rice_jax field names) into the rice_n construction,
-        e.g. carbon_model="DFaIR" -> the DFaIR component, negotiation_on=True -> the
-        Negotiation wrapper, diff_reward_mode -> the reward wrapper;
-      - raise AdapterNotAvailable for cases rice_n cannot express yet;
-      - map rice_n state / observations back to rice_jax names in `state_dict` and
-        `obs_dict` (see `Adapter`).
-    """
-    try:
-        import rice_n  # noqa: F401
-    except ImportError as e:
-        raise AdapterNotAvailable(f"rice_n not importable: {e}") from e
-    raise AdapterNotAvailable("rice_n adapter not written yet (_equivalence._rice_n_adapter)")
+    kwargs = dict(case.env_kwargs)
+    carbon = {
+        "base": components.DiceCarbon,
+        "FaIR": components.FairCarbon,
+        "DFaIR": components.DFairCarbon,
+        "AR5": components.AR5Carbon,
+    }[kwargs.pop("carbon_model", "base")]
+    temperature = {
+        "base": components.DiceTemperature,
+        "FaIR": components.FairTemperature,
+        "DFaIR": components.DFairTemperature,
+    }[kwargs.pop("temperature_calibration", "base")]
+    damage_fn = {
+        "base": components.dice_damages,
+        "updated": components.quadratic_damages,
+    }[kwargs.pop("dmg_function", "base")]
+    env = Rice(
+        load_params(case.num_regions),
+        damage_fn=damage_fn,
+        carbon=carbon(),
+        temperature=temperature(),
+        consumption_fn=components.ArmingtonConsumption(
+            preference_for_domestic=kwargs.pop("preference_for_domestic", 0.5)
+        ),
+        trade=components.BidLimitTrade(
+            apply_welfloss=kwargs.pop("apply_welfloss", True),
+            apply_welfgain=kwargs.pop("apply_welfgain", True),
+        ),
+        num_action_levels=kwargs.pop("num_discrete_action_levels", 10),
+    )
+    if kwargs.pop("disable_trading", False):
+        # rice_jax keeps the trade actions in the action space
+        no_trade = {"import_bid": 0.0, "import_tariff": 0.0, "export_limit": 0.0}
+        env = wrappers.FixedActions(env, no_trade, keep_in_action_space=True)
+    scenario = case.scenario.removesuffix("FixedSavings")
+    if case.scenario.endswith("FixedSavings"):
+        keep = scenario == "MaxExport"  # rice_jax does one like this, the other like that
+        env = wrappers.FixedActions(env, {"savings_rate": 0.2}, keep_in_action_space=keep)
+    if kwargs.pop("negotiation_on", False):
+        protocol = {"BasicClubTariffAmbition": wrappers.BasicClubTariffAmbition}
+        env = protocol.get(scenario, wrappers.Negotiation)(env)
+    if window := kwargs.pop("action_window_size", 0):
+        env = wrappers.ActionWindow(env, window)
+    if scenario == "BasicClub":
+        levels = kwargs.pop("club_mitigation_rate", 8)
+        env = wrappers.BasicClub(env, mitigation_rate=levels / env.num_action_levels)
+    if scenario == "MaxExport":
+        env = wrappers.MaxExport(env)
+    if kwargs.pop("diff_reward_mode", True):
+        env = wrappers.DiffReward(env)
+    if kwargs:
+        raise AdapterNotAvailable(f"not translated to rice_n: {sorted(kwargs)}")
+    return env
+
+
+def _rice_n_adapter(case: Case) -> Adapter:
+    env = _build_rice_n(case)
+    key = jax.random.PRNGKey(case.seed)
+
+    # Entries that rice_jax always has: never updated by its base model, and
+    # those of the negotiation (constant when it is off)
+    n = case.num_regions
+    constant = {
+        "import_tariffs": np.zeros((n, n)),
+        "normalized_import_bids_all_regions": np.zeros((n, n)),
+        "negotiation_stage": np.array(0),
+        "minimum_mitigation_rate_all_regions": np.zeros(n),
+        "promised_mitigation_rate": np.zeros((n, n)),
+        "requested_mitigation_rate": np.zeros((n, n)),
+        "proposal_decisions": np.zeros((n, n), dtype=bool),
+    }
+
+    def reset():
+        return env.reset_env(key)
+
+    def step(state, actions):
+        timestep, state = env.step_env(key, state, actions)
+        obs, rewards, terminated, truncated, _info = timestep
+        return obs, rewards, terminated, truncated, state
+
+    def state_dict(state):
+        return constant | {k: np.asarray(v) for k, v in state.items()}
+
+    return Adapter(reset, step, state_dict, _jym_obs_dict)
 
 
 # --------------------------------------------------------------------------------------
@@ -252,6 +343,18 @@ def _record_obs(record: dict, obs: dict) -> None:
             record.setdefault(f"mask/{agent}/{name}", []).append(m)
 
 
+def _eager_switch(index, branches):
+    """`jax.lax.switch`, op by op: the real one compiles its branches, also outside jit.
+
+    Runs all branches in order, as tracing does. That matters: in rice_jax they change the
+    same dict in place (PENDING_FIXES.md 4.8).
+    """
+    # tree.map copies: a later branch may change the dict that an earlier one returned
+    results = [jax.tree.map(jnp.asarray, branch()) for branch in branches]
+    return results[int(index)]
+
+
+@mock.patch.object(jax.lax, "switch", _eager_switch)
 def rollout(adapter: Adapter, case: Case, actions: dict[str, np.ndarray] | None = None):
     """Run one episode and return `{flat_key: array stacked over time}`.
 
@@ -292,7 +395,9 @@ def rollout(adapter: Adapter, case: Case, actions: dict[str, np.ndarray] | None 
                 step_actions[agent][name] = np.asarray(a, np.int32)
                 record.setdefault(f"action/{agent}/{name}", []).append(step_actions[agent][name])
 
-        obs, rewards, terminated, truncated, state = adapter.step(state, step_actions)
+        obs, rewards, terminated, truncated, state = adapter.step(
+            state, jax.tree.map(jnp.asarray, step_actions)
+        )
         obs = adapter.obs_dict(obs)
         _record_obs(record, obs)
         for k, v in adapter.state_dict(state).items():

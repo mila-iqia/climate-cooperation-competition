@@ -12,11 +12,11 @@ branch (commit 0067a35). **Delete this whole folder together with `rice_jax/`**,
 | `conftest.py` | Pins jax to CPU before anything imports it |
 
 ```bash
-# rice_n vs the goldens (root env). Cases rice_n can't express yet are skipped
+# rice_n vs the goldens (root env)
 uv run pytest tests/equivalence_tests
 
 # Self-check of the harness: rice_jax must reproduce its own goldens bit-exactly
-RICE_EQUIV_IMPL=rice_jax RICE_EQUIV_EXACT=1 uv run --project rice_jax pytest tests/equivalence_tests
+RICE_EQUIV_IMPL=rice_jax uv run --project rice_jax pytest tests/equivalence_tests
 
 # Regenerate (deliberately!) with rice_jax
 uv run --project rice_jax python tests/equivalence_tests/generate_goldens.py [case ...]
@@ -26,14 +26,18 @@ uv run --project rice_jax python tests/equivalence_tests/generate_goldens.py [ca
 
 - **CPU only.** GPU results differ in the last bits (and for FaIR they don't even reproduce between runs), so
   the goldens record their backend and the tests refuse a mismatch.
-- **Tolerance.** By default, values must agree within a few float32 ulps (`RTOL = 1e-6`, plus an absolute
-  tolerance of 1e-6 × the largest magnitude of that quantity). Integers and booleans must match exactly.
-  `RICE_EQUIV_EXACT=1` demands bit-identical results.
-- **Hooking up rice_n.** Implement `_rice_n_adapter` in `_equivalence.py`. It translates the rice_jax-style
-  `Case.env_kwargs` into a rice_n env (components and wrappers), and maps rice_n state and observations back
-  to rice_jax names. All compatibility code lives here, so rice_n itself carries none. Raise
-  `AdapterNotAvailable` for cases that rice_n can't express yet.
+- **Exact, and not jitted.** Results have to be bit-identical. That only works without `jit`: XLA fuses
+  and reorders arithmetic differently in every program, so under `jit` two implementations of the same
+  formulas (or one implementation, jitted or not) differ by a few float32 ulps. `lax.switch` compiles its
+  branches even without `jit`, so the harness replaces it with an eager version (`_eager_switch`).
+- **rice_n adapter.** `_build_rice_n` in `_equivalence.py` translates the rice_jax-style `Case.env_kwargs`
+  into rice_n parts and wrappers. All compatibility code lives there, so rice_n itself carries none.
+  Entries that are constant in rice_jax (e.g. the negotiation state when negotiation is off) are filled in
+  by the adapter.
 - **Known gaps (bugs in rice_jax, see `PENDING_FIXES.md`):**
   - `relative_reward_mode=True` crashes at construction, so it isn't covered.
   - FaIR breaks down at the end of the episode, so those cases keep only the first 18 steps.
-  - Scenario subclasses (`BasicClub`, `MaxExport`, …) and MRIO are not covered yet.
+  - `OptimalMitigation` does nothing, so there is nothing to compare; rice_n does what it was meant to do.
+  - `BasicClubTariffAmbitionFixedSavings` lacks the physical limit on exports in its action masks, so
+    those masks are not compared for that case.
+- MRIO is not covered yet.
