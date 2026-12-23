@@ -109,9 +109,27 @@ class Rice(RiceBase):
 
         # Output is invested, exported or consumed
         investment = savings_rate * gross_output
-        trade = self.trade.step(p, state, decisions, gross_output, investment)
+        trade = self.trade.step(
+            p, state, decisions, gross_output, investment, abatement_cost
+        )
         exports = trade.gross_imports.sum(axis=0)
-        domestic = gross_output - investment - exports + decisions.get("transfers", 0.0)
+        if trade.income is None:
+            domestic = (
+                gross_output
+                - investment
+                - exports
+                + decisions.get("transfers", 0.0)
+            )
+        else:
+            trade_income = jnp.asarray(trade.income)
+            investment = investment + savings_rate * trade_income
+            domestic = (
+                gross_output
+                - investment
+                - exports
+                + trade_income
+                + decisions.get("transfers", 0.0)
+            )
         consumption = self.consumption_fn(
             jnp.maximum(domestic, 1e-8), trade.net_imports
         )
@@ -178,6 +196,7 @@ class Rice(RiceBase):
         return {
             **{k: jnp.tile(v.reshape(1, -1), (n, 1)) for k, v in seen_by_all.items()},
             **{k: state[k].reshape(n, 1) for k in seen_by_region_itself},
+            **self.trade.features(state),
         }
 
     def action_masks(self, state):

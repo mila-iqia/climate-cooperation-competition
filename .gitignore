@@ -258,3 +258,4 @@ dev.py
 /outputs/
 # Contain EORA data
 /tests/equivalence_tests/goldens/mrio_*.npz
+plans/

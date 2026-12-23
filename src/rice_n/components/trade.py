@@ -19,6 +19,7 @@ class TradeOutcome(NamedTuple):
     net_imports: Array  # what arrives after tariffs, enters consumption
     welfare_multiplier: Array  # per region, applied to utility
     state: dict  # state entries to update
+    income: Array | None = None  # net trade, tariff, or transfer income
 
 
 class TradeModel(eqx.Module):
@@ -37,6 +38,7 @@ class TradeModel(eqx.Module):
         decisions: dict[str, Array],
         gross_output: Array,
         investment: Array,
+        abatement_cost: Array,
     ) -> TradeOutcome: ...
 
     @abstractmethod
@@ -44,6 +46,10 @@ class TradeModel(eqx.Module):
         self, params: RiceParams, state: dict, num_levels: int
     ) -> dict[str, Array]:
         """The allowed levels, as {action: [region, *action.shape, level]}."""
+
+    def features(self, state: dict) -> dict:
+        """Trade state observed by regions, as {name: [region, size]}."""
+        return {}
 
 
 class NoTrade(TradeModel):
@@ -56,7 +62,7 @@ class NoTrade(TradeModel):
     def action_masks(self, params, state, num_levels):
         return {}
 
-    def step(self, params, state, decisions, gross_output, investment):
+    def step(self, params, state, decisions, gross_output, investment, abatement_cost):
         n = params.num_regions
         no_flows = jnp.zeros((n, n))
         return TradeOutcome(no_flows, no_flows, jnp.ones(n), {})
@@ -115,7 +121,7 @@ class BidLimitTrade(TradeModel):
             "export_limit": levels <= feasible[:, None],
         }
 
-    def step(self, params, state, decisions, gross_output, investment):
+    def step(self, params, state, decisions, gross_output, investment, abatement_cost):
         itself = jnp.eye(params.num_regions, dtype=bool)
         bids = jnp.where(itself, 0.0, decisions["import_bid"])
         tariffs = decisions["import_tariff"]

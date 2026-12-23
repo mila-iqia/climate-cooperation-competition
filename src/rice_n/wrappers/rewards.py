@@ -49,3 +49,18 @@ class RelativeReward(RiceWrapper):
     def rewards(self, state, prev_state):
         baseline = self.baseline[prev_state["current_timestep"]]
         return self._env.rewards(state, prev_state) - baseline
+
+
+class CBAMPenalty(RiceWrapper):
+    """Subtract CBAM costs from reward on steps that advance the climate model."""
+
+    weight: float = 1.0
+
+    def rewards(self, state, prev_state):
+        advanced = state["activity_timestep"] > prev_state["activity_timestep"]
+        cost = jnp.where(advanced, state["cbam_cost_all_regions"], 0.0)
+        return self._env.rewards(state, prev_state) - self.weight * cost
+
+    def features(self, state):
+        weight = jnp.full((self.num_regions, 1), self.weight)
+        return {**self._env.features(state), "cbam_lambda": weight}
