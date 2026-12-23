@@ -4,22 +4,28 @@ import numpy as np
 import pytest
 from test_rice_n import KEY, run_episode
 
-from rice_n import load_params
+from rice_n import Rice, load_params
 from rice_n.experiment import simulate
-from rice_n.extensions.mrio import (
-    CBAMClubs,
-    CBAMPenalty,
+from rice_n.components import (
     ClubCBAM,
     DifferentialCBAM,
     FlatCBAM,
-    MRIOData,
-    RiceMRIO,
-    SectoralCBAMClubs,
+    MRIOTrade,
+    TransitionCostAbatement,
+    backstop_abatement_cost,
     by_effort,
     equally,
-    load_mrio,
+    marginal_abatement_cost,
 )
-from rice_n.wrappers import ActionWindow, DiffReward, MitigationSchedule
+from rice_n.params import MRIOData, load_mrio
+from rice_n.wrappers import (
+    CBAMClubs,
+    CBAMPenalty,
+    SectoralCBAMClubs,
+    ActionWindow,
+    DiffReward,
+    MitigationSchedule,
+)
 
 PARAMS = load_params(3)
 EU = 0
@@ -39,7 +45,20 @@ def make_data():
 
 
 def make_env(cbam=DifferentialCBAM(EU), **kwargs):
-    return RiceMRIO(PARAMS, data=make_data(), cbam=cbam, **kwargs)
+    num_action_levels = kwargs.pop("num_action_levels", 10)
+    transition_cost = kwargs.pop("transition_cost", 0.0)
+    abatement_cost_fn = kwargs.pop("abatement_cost_fn", backstop_abatement_cost)
+    abatement = TransitionCostAbatement(
+        base_fn=abatement_cost_fn,
+        coefficient=transition_cost,
+    )
+    trade = MRIOTrade(data=make_data(), cbam=cbam, **kwargs)
+    return Rice(
+        PARAMS,
+        trade=trade,
+        abatement_cost_fn=abatement,
+        num_action_levels=num_action_levels,
+    )
 
 
 def decide(mitigation=(0.8, 0.1, 0.4), reallocation=0.5):
@@ -60,7 +79,7 @@ def advance(env, decisions, steps=1):
 def test_exports_add_up():
     state = advance(make_env(), decide())
     flows = state["trade_flows"]
-    exports = state["production_all_regions"] * 0.2
+    exports = state["gross_output_all_regions"] * 0.2
     np.testing.assert_allclose(flows.sum(axis=(1, 2)), exports, rtol=1e-5)
     np.testing.assert_array_equal(jnp.diagonal(state["gross_imports"]), 0.0)
     np.testing.assert_allclose(state["dest_alloc_current"].sum(axis=2), 1.0, rtol=1e-5)
@@ -80,8 +99,66 @@ def test_cbam(cbam):
     cost = state["cbam_cost_all_regions"]
     assert cost[EU] == 0 and cost[1] > cost[2] > 0  # region 1 mitigates less
     np.testing.assert_allclose(state["cbam_revenue"][EU], cost.sum(), rtol=1e-5)
-    off = advance(make_env(cbam, cbam_tariff_rates=(0.0,)), decide())
+    off = advance(make_env(cbam, cbam_tariff_rate=0.0), decide())
     np.testing.assert_array_equal(off["cbam_cost_all_regions"], 0.0)
+
+
+def test_differential_cbam_uses_physical_intensity_and_residual_emissions():
+    env = make_env(DifferentialCBAM(EU))
+    _, initial = env.reset(KEY)
+    decisions = decide(mitigation=(0.8, 0.1, 0.4))
+    state = env.advance(KEY, initial, decisions)
+    trade_flows = state["trade_flows"]
+    intensity = (
+        env.trade.data.emissions_intensity
+        * (initial["intensity_all_regions"] / PARAMS.xsigma_0)[:, None]
+        * (1.0 - decisions["mitigation_rate"])[:, None]
+    )
+    prices = marginal_abatement_cost(
+        PARAMS, decisions["mitigation_rate"], 1
+    )
+    gaps = jnp.maximum(prices[EU] - prices, 0.0).at[EU].set(0.0)
+    expected = (
+        trade_flows[:, EU]
+        * intensity
+        * (gaps / 1000.0)[:, None]
+    ).sum(axis=1)
+    np.testing.assert_allclose(state["cbam_cost_all_regions"], expected, rtol=1e-5)
+    fully_mitigated = advance(
+        env, decide(mitigation=(0.8, 1.0, 0.4))
+    )
+    assert fully_mitigated["cbam_cost_all_regions"][1] == 0.0
+
+
+def test_mrio_trade_features_preserve_core_rice_observations():
+    env = make_env()
+    _, state = env.reset(KEY)
+    state = env.advance(KEY, state, decide())
+    features = env.features(state)
+    for name in (
+        "global_temperature",
+        "global_carbon_mass",
+        "mitigation_rates_all_regions",
+        "capital_all_regions",
+        "damages_all_regions",
+        "trade_flows",
+        "cbam_cost_all_regions",
+        "cbam_tariff_rate",
+    ):
+        assert name in features
+
+
+def test_trade_income_balances_cbam_revenue():
+    env = make_env(revenue_share=0.5, allocation_fn=equally)
+    state = advance(env, decide())
+    np.testing.assert_allclose(
+        state["trade_income_all_regions"].sum(), 0.0, atol=1e-5
+    )
+    np.testing.assert_allclose(
+        state["cbam_revenue"].sum(),
+        state["cbam_cost_all_regions"].sum(),
+        rtol=1e-5,
+    )
 
 
 def test_no_tariff_without_a_price_gap():
@@ -99,16 +176,50 @@ def test_transfers():
 
     without = advance(make_env(), decide())
     more = state["aggregate_consumption"] - without["aggregate_consumption"]
-    np.testing.assert_allclose(more, expected, atol=1e-5)
+    assert (more[1:] > 0).all()
+
+
+def test_abatement_transfers_use_current_spending_and_enter_capital():
+    transfers_env = make_env(
+        revenue_share=1.0,
+        allocation_fn=equally,
+        transfers_for_abatement=True,
+        importer_keeps_revenue=False,
+    )
+    baseline_env = make_env(importer_keeps_revenue=False)
+    decisions = decide()
+    _, initial = transfers_env.reset(KEY)
+    state = transfers_env.advance(KEY, initial, decisions)
+    baseline = advance(baseline_env, decisions)
+
+    spending = (
+        state["abatement_cost_all_regions"]
+        * state["gross_output_all_regions"]
+        / (1.0 - state["abatement_cost_all_regions"])
+    )
+    transfers = state["transfer_received"]
+    assert (transfers[1:] > 0).all()
+    assert (transfers <= spending + 1e-8).all()
+    np.testing.assert_allclose(
+        state["trade_income_all_regions"] - baseline["trade_income_all_regions"],
+        transfers,
+        atol=1e-6,
+    )
+    np.testing.assert_allclose(
+        state["investment_all_regions"] - baseline["investment_all_regions"],
+        decisions["savings_rate"] * transfers,
+        atol=1e-6,
+    )
 
 
 def test_transition_cost():
-    env, free = make_env(transition_cost=10.0), make_env()
+    env = make_env(transition_cost=10.0, cbam_tariff_rate=0.0)
+    free = make_env(cbam_tariff_rate=0.0)
     _, initial = env.reset(KEY)
     state = env.advance(KEY, initial, decide())
     free_state = advance(free, decide())
     change = decide()["mitigation_rate"] - initial["mitigation_rates_all_regions"]
-    transition_cost = env.transition_cost * (change / env.params.xDelta) ** 2
+    transition_cost = 10.0 * (change / env.params.xDelta) ** 2
     remaining = jnp.clip(1.0 - transition_cost, 0.0, 1.0)
     np.testing.assert_allclose(
         state["gross_output_all_regions"],
@@ -145,11 +256,15 @@ def test_transition_cost_wraps_custom_abatement_fn():
     def no_abatement(params, state, mitigation_rate):
         return jnp.zeros_like(mitigation_rate)
 
-    env = make_env(transition_cost=10.0, abatement_cost_fn=no_abatement)
+    env = make_env(
+        transition_cost=10.0,
+        abatement_cost_fn=no_abatement,
+        cbam_tariff_rate=0.0,
+    )
     _, initial = env.reset(KEY)
     state = env.advance(KEY, initial, decide())
     change = decide()["mitigation_rate"] - initial["mitigation_rates_all_regions"]
-    transition_cost = env.transition_cost * (change / env.params.xDelta) ** 2
+    transition_cost = 10.0 * (change / env.params.xDelta) ** 2
     expected_output = (
         state["damages_all_regions"]
         * (1.0 - jnp.clip(transition_cost, 0.0, 1.0))
@@ -163,6 +278,11 @@ def test_transition_cost_wraps_custom_abatement_fn():
 def test_welfare_loss_is_not_for_clubs():
     with pytest.raises(ValueError, match="CBAMPenalty"):
         make_env(ClubCBAM(), welfare_loss_per_unit_tariff=1.0)
+
+
+def test_cbam_clubs_reject_non_mrio_trade():
+    with pytest.raises(ValueError, match="requires MRIOTrade"):
+        CBAMClubs(Rice(PARAMS), anchors=(EU,))
 
 
 def test_penalty():
@@ -180,6 +300,14 @@ def test_mitigation_schedule():
     rates = [advance(env, decide(), n)["mitigation_rates_all_regions"] for n in (1, 2, 3)]
     np.testing.assert_allclose([r[EU] for r in rates], [0.3, 0.6, 0.6])
     np.testing.assert_allclose([r[1] for r in rates], 0.1)
+
+
+def test_random_cbam_rate_is_sampled_in_reset_state():
+    from rice_n.wrappers import RandomCBAMRate
+
+    env = RandomCBAMRate(make_env(), rates=(0.0, 0.7))
+    _, state = env.reset(KEY)
+    assert float(state["cbam_tariff_rate"]) in (0.0, 0.7)
 
 
 def test_simulate():
@@ -213,7 +341,6 @@ def test_episode(scenario, levels):
     env = make_env(
         ClubCBAM() if scenario in clubs else DifferentialCBAM(EU),
         num_action_levels=levels,
-        cbam_tariff_rates=(0.0, 1.0),
         revenue_share=0.5,
         allocation_fn=by_effort,
         transfers_for_abatement=True,
@@ -229,41 +356,50 @@ def test_episode(scenario, levels):
         assert jnp.isfinite(value).all()
 
 
-def write_tables(directory, sectors):
-    """Region A and B; the numbers depend on the name of the sector, not on its place."""
-    pd = pytest.importorskip("pandas")
-    size = {"Metal Products": 10.0, "Agriculture": 20.0, "Construction": 40.0}
-    index = pd.MultiIndex.from_product([["A", "B"], sectors], names=["region", "sector"])
-    amount = np.array([size[s] for _, s in index])
-    flows = np.outer(amount, np.ones(len(index))) / 60
-    pd.DataFrame({"output": amount}, index=index).to_csv(directory / "x.txt", sep="\t")
-    pd.DataFrame(flows, index, index).to_parquet(directory / "Z.parquet")
-    demand = pd.MultiIndex.from_product([["A", "B"], ["use"]], names=["region", "category"])
-    final = np.outer(amount**2, np.ones(2)) / 1000
-    pd.DataFrame(final, index, demand).to_parquet(directory / "Y.parquet")
-    kinds = pd.MultiIndex.from_tuples([("I-GHG-CO2 emissions", "x"), ("Other", "x")])
-    emissions = np.stack([amount**2, amount])
-    pd.DataFrame(emissions, kinds, index).to_parquet(directory / "Q_S.parquet")
-    classes = pd.DataFrame({"Code": ["a", "b"], "RIG": [1, 2], "RI": ["A", "B"]})
-    classes.to_csv(directory / "classes.csv", index=False)
+def write_bundle(path):
+    regions, sectors = 2, np.array(
+        ["Agriculture", "Metal Products", "Construction"]
+    )
+    destinations = np.zeros((regions, len(sectors), regions), dtype=np.float32)
+    destinations[0, :, 1] = 1.0
+    destinations[1, :, 0] = 1.0
+    bundle = {
+        "regions": np.array(["A", "B"]),
+        "sectors": sectors,
+        "output_shares": np.full((regions, len(sectors)), 1 / 3, np.float32),
+        "export_shares": np.full((regions, len(sectors)), 0.2, np.float32),
+        "destination_shares": destinations,
+        "intensity_direct_co2-fossil": np.full((regions, len(sectors)), 0.2, np.float32),
+        "intensity_embodied_co2-fossil": np.full((regions, len(sectors)), 0.3, np.float32),
+        "intensity_direct_ghg": np.full((regions, len(sectors)), 0.4, np.float32),
+        "intensity_embodied_ghg": np.full((regions, len(sectors)), 0.5, np.float32),
+        "metadata_json": np.array("{}"),
+    }
+    np.savez(path / "mrio_bundle.npz", **bundle)
 
 
-@pytest.mark.parametrize("sectors", ["full", "cbam", "dirty-specific"])
-def test_load_mrio(tmp_path, sectors):
-    names = ["Metal Products", "Construction", "Agriculture"]
-    loaded = []
-    for i, order in enumerate([names, sorted(names)]):  # the order can't matter
-        directory = tmp_path / str(i)
-        directory.mkdir()
-        write_tables(directory, order)
-        loaded.append(load_mrio(directory, directory / "classes.csv", sectors))
-    data, same = loaded
-    assert data.sectors == same.sectors
-    for a, b in zip(jax.tree.leaves(data), jax.tree.leaves(same), strict=True):
-        np.testing.assert_allclose(a, b, rtol=1e-6)
-    np.testing.assert_allclose(data.output_shares.sum(axis=1), 1.0, rtol=1e-6)
+@pytest.mark.parametrize(
+    ("scope", "category", "expected"),
+    [
+        ("direct", "co2-fossil", 0.2),
+        ("embodied", "co2-fossil", 0.3),
+        ("direct", "ghg", 0.4),
+        ("embodied", "ghg", 0.5),
+    ],
+)
+def test_load_mrio_selects_scope_and_satellite(tmp_path, scope, category, expected):
+    write_bundle(tmp_path)
+    data = load_mrio(
+        tmp_path, emissions_scope=scope, satellite_category=category
+    )
+    np.testing.assert_allclose(data.emissions_intensity, expected)
+    assert data.emissions_scope == scope
+    assert data.satellite_category == category
 
-    if sectors == "full":  # emissions per output are proportional to the size
-        assert data.sectors == ("Agriculture", "Construction", "Metal Products")
-        expected = np.array([20, 40, 10]) / 70 * 3 * 0.1
-        np.testing.assert_allclose(data.emissions_intensity[0], expected, rtol=1e-5)
+
+def test_load_mrio_groups_sectors_without_rescaling(tmp_path):
+    write_bundle(tmp_path)
+    data = load_mrio(tmp_path, sectors="dirty-specific")
+    assert data.sectors == ("Metal Products", "Construction", "other")
+    np.testing.assert_allclose(data.emissions_intensity, 0.2)
+    np.testing.assert_allclose(data.output_shares.sum(axis=1), 1.0)

@@ -3,9 +3,13 @@ from .actions import ActionWindow as ActionWindow
 from .actions import FixedActions as FixedActions
 from .actions import MaxExport as MaxExport
 from .actions import MitigationSchedule as MitigationSchedule
+from .actions import RandomCBAMRate as RandomCBAMRate
 from .actions import OptimalMitigation as OptimalMitigation
 from .clubs import BasicClub as BasicClub
 from .clubs import BasicClubTariffAmbition as BasicClubTariffAmbition
+from .clubs import CBAMClubs as CBAMClubs
+from .clubs import SectoralCBAMClubs as SectoralCBAMClubs
 from .negotiation import Negotiation as Negotiation
 from .rewards import DiffReward as DiffReward
 from .rewards import RelativeReward as RelativeReward
+from .rewards import CBAMPenalty as CBAMPenalty

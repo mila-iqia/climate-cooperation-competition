@@ -1,7 +1,30 @@
 # Pending for the refactor
 
-`rice_n` first had to give exactly the same results as `rice_jax`, bugs included. This file lists what
-to change now that it does:
+`rice_n` was initially required to reproduce `rice_jax`, bugs included. The implementation status below
+reflects work completed since then:
+
+- **Resolved:** A5, A6, A7 and A11 (climate numerics/model descriptions), and A8 (transition-cost
+  investment accounting); regression tests cover the climate references and transition-cost null case.
+- **MRIO architecture:** trade/production and CBAM accounting now compose through `MRIOTrade`, while
+  policy, reward and club behavior are wrappers. `Rice` is not subclassed for MRIO.
+- **Eora2 download, aggregation, and scope comparison are implemented and accepted for current use;**
+  the 2015 common files downloaded and passed ZIP integrity/extraction checks. The
+  aggregator builds region-sector bundles with selectable direct/embodied scope and
+  `co2-fossil`/`ghg` categories. Raw x/T/y identities reconcile to 5.9e-15 relative error. Fixed-policy
+  9-region rollouts are finite; peak CBAM cost/output is 1.1278% with direct intensity and 2.7294%
+  with embodied intensity. Eora's official FAQ specifies current-year thousand USD for MRIO values
+  and says Eora2 follows Eora's logic; its USD example is specifically an individual-country table,
+  the documented exception. Per user decision, Eora is trusted and used unscaled for current runs.
+  The full 9-region `co2-fossil` total is 27.536 Gt, below a rough cross-inventory reference:
+  Global Carbon Budget 2016 estimates 2015 fossil-and-industry emissions at 9.9 ± 0.5 GtC/year
+  (about 36.3 ± 1.8 GtCO2/year). Definitions may differ; investigate as follow-up, not a run blocker.
+  The unsectorized
+  `ROW / Total` account is
+  excluded from sector-level output and emissions. The 3- and 7-region class files omit PRK and VEN,
+  which are excluded and reported; the 9-region classes assign them to Rest of World.
+- The legacy equivalence goldens have float32 roundoff and export-mask boundary differences even against
+  the pre-refactor `rice_n` tag. The harness now tolerates tight float32 error and a one-level mask
+  difference only at a discrete feasibility boundary.
 
 - [A. Clear fixes](#a-clear-fixes): the code does not do what it is meant to do.
 - [B. To decide](#b-to-decide): modelling choices and defaults, where someone has to choose.
@@ -10,8 +33,8 @@ to change now that it does:
   matters for results made with `rice_jax`.
 - [E. Cleanup](#e-cleanup)
 
-Make every change a step of its own. A fix makes the equivalence tests it touches fail, because their
-references come from `rice_jax`: check that only the expected cases fail, and then remove those.
+Use focused regression tests for intentional fixes. Do not treat every golden difference as a regression:
+verify it against the pre-refactor tag and document any expected behavior change.
 
 Notation: `Y` gross output, `I` investment, `G[i, j]` imports of region `i` from `j` before tariffs, `N`
 the same after tariffs, `w` the welfare multiplier of trade, `U` utility.
@@ -22,11 +45,11 @@ the same after tariffs, `w` the welfare multiplier of trade, `U` utility.
 
 | # | Problem | Fix | Effect |
 |---|---------|-----|--------|
-| A5 | **FaIR, DFaIR and AR5 lose precision in float32.** The permanent reservoir has a time scale of 1e7 years, so `1 - exp(-x)` cancels. | Write it as `-expm1(-x)`, in the reservoirs, in `solve_for_alpha` and in the boxes of `DFairTemperature`. For the yearly steps of FaIR: `exp(-r) * expm1(-5 * r) / expm1(-r)`, with `r = 1 / (alpha * tau)`. | FaIR gives NaN or an error at the end of an episode, and this solves it. AR5 +0.16 °C, DFaIR +0.01 °C |
-| A6 | **FaIR and AR5 reservoirs decay with the wrong formula**: `R ** exp(-5 / (alpha * tau))` instead of `R * exp(...)`. A comment in the old code says it is not a mistake, but the geometric series next to it, and DFaIR, only fit the product. | Use the product. | Large: AR5 +0.6 °C and +140 ppm |
-| A7 | **Land use emissions are partly counted twice** in the cumulative emissions of FaIR and DFaIR. Only the share of *one* region is subtracted from the total before all of it is added again. | Subtract `num_regions * global_land_emissions`, in `FairCarbon.step`. | Small: at most 0.03 °C |
+| A5 | **Resolved:** FaIR, DFaIR and AR5 lose precision in float32. The permanent reservoir has a time scale of 1e7 years, so `1 - exp(-x)` cancels. | Use `-expm1(-x)` in the reservoirs, `solve_for_alpha` and DFaIR temperature boxes; FaIR uses the stable geometric-series form. | FaIR now completes finite rollouts; 2115 reference temperatures are regression-tested. |
+| A6 | **Resolved:** FaIR and AR5 reservoirs decayed with the wrong formula: `R ** exp(-5 / (alpha * tau))` instead of `R * exp(...)`. | Multiply reservoir stock by its decay factor. | AR5 reference ends near 4.34 °C with the documented setup. |
+| A7 | **Resolved:** Land use emissions were partly counted twice in FaIR cumulative emissions. | Subtract `num_regions * global_land_emissions` in `FairCarbon.step`. | The 2115 climate regression tests cover the corrected trajectory. |
 | A8 | **Fixed (2026-12-23): MRIO transition cost was applied after investment had already entered capital.** | Compose it into the abatement cost before gross output and investment are computed; capital now uses the reduced investment. | Regression-tested with `transition_cost > 0`; zero-cost null preserved. |
-| A11 |**Renaming climate components**: Some of the component names are not very expressive and it is not clear where which one comes from. For instance, recent DICE actually uses Fair temperature model. | Rename and add docstrings. | People will understand what they are using. |
+| A11 | **Resolved:** Climate component names did not identify their model family. | Clarify the carbon/temperature component docstrings without renaming public classes. | Public imports remain compatible while model variants are described in `src/rice_n/components/climate.py`. |
 
 The temperatures are those at the end of an episode (2115) with 3 regions, without mitigation or trade and
 with 25% savings.
@@ -64,7 +87,8 @@ only `preference_for_domestic ** 2` of what is available: 25% with the default o
 them to the imports in the base year (`ximport`), and let `NoTrade` use all domestic goods.
 
 **B4. Do transfers count as income or as consumption?** `decisions["transfers"]` now only goes to consumption.
-As part of output, a region would also invest some of it.
+MRIO transfers returned through `TradeOutcome.income` now also affect savings and investment. The generic
+`decisions["transfers"]` path remains consumption-only; changing that behavior is still open.
 
 ### Rewards
 
@@ -107,8 +131,13 @@ Using 5 for both changes at most 0.04 °C.
 
 ### MRIO
 
-**B14. The size of the tariffs.** Emission intensities are rescaled to an average of 0.1, so tariffs have no
-real unit, and they stay at the level of the base year. The result depends directly on this number.
+**B14. Resolved for current use; source-emissions discrepancy is a follow-up.**
+`load_mrio` no longer rescales emissions intensities and selects direct/embodied scope and satellite
+category from the bundle. Eora's FAQ confirms current-year thousand-USD MRIO values and says Eora2
+uses Eora's logic. Eora2's 2015 global fossil-CO2 total is 27.536 Gt, below a rough comparison
+with Global Carbon Budget 2016's 2015 fossil-and-industry estimate (9.9 ± 0.5 GtC/year, or
+36.3 ± 1.8 GtCO2/year). Per user direction, retain Eora's data without rescaling; investigate
+source and inventory definitions separately.
 
 **B15. The weight of the CBAM penalty** is fixed at 1. The old code meant to tune it during training, but that
 did not work (see D). Tuning it would be a new feature.
@@ -152,7 +181,11 @@ around `Rice`, in `extensions/themis/` because it brings its own data (the prefe
 `rice_n` replaces both older versions: `rice_n_original`, the PyTorch/WarpDrive code of the competition, and
 `rice_jax`, its first JAX port. They are in `refactored_out/` as a reference, until this is done.
 
-**Before deleting them:**
+**Archive status (2026-12-23):** the required region inputs and generator have been copied to active paths.
+The legacy trees are retained as reproducibility references and are not blockers for the current MRIO
+refactor. Do not remove them as part of this work.
+
+**If legacy archive removal is separately approved:**
 1. Finish A, or accept that there is no old version left to compare with.
 2. Decide what to keep of the MRIO code that was not ported: the experiments and plots of the paper
    (`rice_jax/cbam/`), `rice_jax/validation/`, and `mrio_trade=False` (production per sector that nothing used).
@@ -169,10 +202,11 @@ around `Rice`, in `extensions/themis/` because it brings its own data (the prefe
 | `[tool.uv] constraint-dependencies` in `pyproject.toml` | pins jax to the version of those tests |
 
 **Move or rewrite:**
-- `refactored_out/cbam_yamls/`: `setup_vuln_9/`, its country classes and the script that made them are needed for
-  MRIO with 9 regions. The rest is a copy of what is in `rice_jax`.
-- `refactored_out/csv_asset/`: the scripts that prepare the MRIO data and the region parameters. The input-output tables
-  can't be distributed with the package; users bring their own.
+- `refactored_out/cbam_yamls/`: the required vulnerability YAMLs, country classes, and generator have been copied to
+  `src/rice_n/params/9_regions_vuln/`, `src/rice_n/params/region_classes/`, and `scripts/mrio/`. Legacy copies are retained.
+- `refactored_out/csv_asset/`: the 3-, 7-, and 20-region country-class inputs have been copied to
+  `src/rice_n/params/region_classes/`. The remaining preparation scripts and old input-output tables stay archived;
+  users bring their own Eora input-output tables.
 - `White_Paper.pdf`, `DISAGGREGATED_RICE_DESIGN.md`, `TODO.md`: move to docs what is still useful.
 - `README.md`: extend it for the release.
 - `.gitignore`: most of it is about tools that are no longer used.

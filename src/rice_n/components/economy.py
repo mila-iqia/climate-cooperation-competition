@@ -4,6 +4,8 @@
 except `activity_timestep`, which counts this step (1, 2, ...).
 """
 
+from collections.abc import Callable
+
 import equinox as eqx
 import jax.numpy as jnp
 from jaxtyping import Array
@@ -39,6 +41,23 @@ def backstop_abatement_cost(
         * state["intensity_all_regions"]
     )
     return cost_of_full_mitigation * jnp.pow(mitigation_rate, params.xtheta_2)
+
+
+class TransitionCostAbatement(eqx.Module):
+    """Adds a quadratic cost for changing mitigation between model steps."""
+
+    base_fn: Callable = eqx.field(static=True, default=backstop_abatement_cost)
+    coefficient: float = eqx.field(static=True, default=10.0)
+    cost_of_decreases: bool = eqx.field(static=True, default=True)
+
+    def __call__(self, params: RiceParams, state: dict, mitigation_rate: Array) -> Array:
+        base_cost = self.base_fn(params, state, mitigation_rate)
+        change = mitigation_rate - state["mitigation_rates_all_regions"]
+        if not self.cost_of_decreases:
+            change = jnp.maximum(change, 0.0)
+        transition_cost = self.coefficient * (change / float(params.xDelta)) ** 2
+        remaining = jnp.clip(1.0 - transition_cost, 0.0, 1.0)
+        return 1.0 - (1.0 - base_cost) * remaining
 
 
 class ArmingtonConsumption(eqx.Module):

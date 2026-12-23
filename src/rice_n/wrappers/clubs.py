@@ -1,10 +1,12 @@
 """Climate clubs: members mitigate more, and put tariffs on those who don't."""
 
 import equinox as eqx
+import jax
 import jax.numpy as jnp
 import numpy as np
 
 from .._base import Action
+from ..components.mrio import MRIOTrade
 from ._base import RiceWrapper
 from .negotiation import Negotiation
 
@@ -155,3 +157,154 @@ class BasicClubTariffAmbition(Negotiation):
             "proposal": jnp.ones((n, num_levels), dtype=bool),
             "proposal_decisions": jnp.ones((n, n, 2), dtype=bool),
         }
+
+
+class CBAMClubs(Negotiation):
+    """Negotiate CBAM clubs, then apply their agreed mitigation floor."""
+
+    anchors: tuple[int, ...] = eqx.field(static=True, kw_only=True)
+    proposal_schedule: tuple[float, ...] | None = eqx.field(
+        static=True, default=None, kw_only=True
+    )
+
+    def __check_init__(self):
+        if not self.anchors:
+            raise ValueError("CBAMClubs needs at least one anchor")
+        if any(anchor < 0 or anchor >= self.num_regions for anchor in self.anchors):
+            raise ValueError("CBAM club anchors must be valid region indices")
+        if not isinstance(self._env.trade, MRIOTrade):
+            raise ValueError("CBAMClubs requires MRIOTrade")
+
+    @property
+    def episode_length(self):
+        return 3 * self._env.episode_length
+
+    def actions(self):
+        return {
+            **self._env.actions(),
+            "proposal": Action(),
+            "proposal_decisions": Action((self.num_regions,), num_choices=2),
+        }
+
+    def initial_state(self, key):
+        n = self.num_regions
+        anchors = jnp.asarray(self.anchors)
+        club_id = jnp.full(n, -1).at[anchors].set(anchors)
+        return {
+            **self._env.initial_state(key),
+            "negotiation_stage": jnp.array(1, dtype=jnp.int32),
+            "minimum_mitigation_rate_all_regions": jnp.zeros(n),
+            "proposals": jnp.zeros(n),
+            "club_id": club_id,
+        }
+
+    def propose(self, state, decisions):
+        proposals = decisions["proposal"]
+        if self.proposal_schedule is not None:
+            step = jnp.minimum(state["activity_timestep"], len(self.proposal_schedule) - 1)
+            rate = jnp.asarray(self.proposal_schedule)[step]
+            if self.num_action_levels is not None:
+                rate = jnp.minimum(rate, (self.num_action_levels - 1) / self.num_action_levels)
+            proposals = proposals.at[self.anchors[0]].set(rate)
+        return {**state, "proposals": proposals}
+
+    def evaluate(self, state, decisions):
+        n = self.num_regions
+        accepted = decisions["proposal_decisions"].astype(bool)
+        club_id, rate = jnp.full(n, -1), jnp.full(n, -1.0)
+        for club in self.anchors:
+            join = accepted[:, club] & (state["proposals"][club] > rate)
+            club_id = jnp.where(join, club, club_id)
+            rate = jnp.where(join, state["proposals"][club], rate)
+        anchors = jnp.asarray(self.anchors)
+        club_id = club_id.at[anchors].set(anchors)
+        floor = jnp.where(club_id >= 0, state["proposals"][jnp.maximum(club_id, 0)], 0.0)
+        return {
+            **state,
+            "club_id": club_id,
+            "minimum_mitigation_rate_all_regions": floor,
+        }
+
+    def transition(self, key, state, decisions):
+        if self.num_action_levels is None:
+            floor = state["minimum_mitigation_rate_all_regions"]
+            decisions = {
+                **decisions,
+                "mitigation_rate": jnp.maximum(decisions["mitigation_rate"], floor),
+            }
+        stage = state["negotiation_stage"]
+        new_state = jax.lax.switch(
+            stage,
+            [
+                lambda: self._env.transition(key, state, decisions),
+                lambda: self.propose(state, decisions),
+                lambda: self.evaluate(state, decisions),
+            ],
+        )
+        return {**new_state, "negotiation_stage": (stage + 1) % 3}
+
+    def rewards(self, state, prev_state):
+        advanced = prev_state["negotiation_stage"] == 0
+        return jnp.where(advanced, self._env.rewards(state, prev_state), 0.0)
+
+    def features(self, state):
+        n = self.num_regions
+        floor = state["minimum_mitigation_rate_all_regions"]
+        shared = {
+            "negotiation_stage": (state["negotiation_stage"] - 1) % 3,
+            "proposals": state["proposals"],
+            "club_id": state["club_id"],
+            "club_membership": state["club_id"] >= 0,
+            "club_mitigation_rate": floor,
+        }
+        return {
+            **self._env.features(state),
+            **{name: jnp.tile(value.reshape(1, -1), (n, 1)) for name, value in shared.items()},
+            "own_min_mitigation": floor[:, None],
+        }
+
+    def action_masks(self, state):
+        n, levels = self.num_regions, self.num_action_levels
+        masks = self._env.action_masks(state)
+        allowed = self.levels_from(state["minimum_mitigation_rate_all_regions"])
+        return {
+            **masks,
+            "mitigation_rate": masks["mitigation_rate"] & allowed,
+            "proposal": jnp.ones((n, levels), dtype=bool),
+            "proposal_decisions": jnp.ones((n, n, 2), dtype=bool),
+        }
+
+
+class SectoralCBAMClubs(CBAMClubs):
+    """Let the first club anchor choose CBAM-covered sectors."""
+
+    def actions(self):
+        sectors = self._env.trade.data.num_sectors
+        return {
+            **super().actions(),
+            "coverage_vote": Action((sectors,), num_choices=2),
+        }
+
+    def initial_state(self, key):
+        return {
+            **super().initial_state(key),
+            "sector_coverage": jnp.ones(
+                self._env.trade.data.num_sectors, dtype=bool
+            ),
+        }
+
+    def propose(self, state, decisions):
+        coverage = decisions["coverage_vote"][self.anchors[0]].astype(bool)
+        return {
+            **super().propose(state, decisions),
+            "sector_coverage": coverage,
+        }
+
+    def features(self, state):
+        coverage = jnp.tile(state["sector_coverage"], (self.num_regions, 1))
+        return {**super().features(state), "sector_coverage": coverage}
+
+    def action_masks(self, state):
+        sectors = self._env.trade.data.num_sectors
+        votes = jnp.ones((self.num_regions, sectors, 2), dtype=bool)
+        return {**super().action_masks(state), "coverage_vote": votes}

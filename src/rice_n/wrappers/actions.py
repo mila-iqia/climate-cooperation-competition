@@ -1,6 +1,7 @@
 """Wrappers that restrict what regions decide."""
 
 import equinox as eqx
+import jax
 import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array
@@ -76,6 +77,27 @@ class MitigationSchedule(RiceWrapper):
         rates = jnp.asarray(decisions["mitigation_rate"])
         rates = rates.at[self.region].set(jnp.array(self.rates)[step])
         return self._env.transition(key, state, {**decisions, "mitigation_rate": rates})
+
+
+class RandomCBAMRate(RiceWrapper):
+    """Samples a CBAM tariff rate at the start of each episode."""
+
+    rates: tuple[float, ...] = eqx.field(static=True, default=(0.0, 1.0))
+
+    def __check_init__(self):
+        if not self.rates:
+            raise ValueError("RandomCBAMRate needs at least one rate")
+        if any(rate < 0.0 or rate > 1.0 for rate in self.rates):
+            raise ValueError("CBAM rates must be between 0 and 1")
+        if not hasattr(self._env.trade, "cbam_tariff_rate"):
+            raise ValueError("RandomCBAMRate requires a trade model with a CBAM rate")
+
+    def initial_state(self, key):
+        state_key, rate_key = jax.random.split(key)
+        state = self._env.initial_state(state_key)
+        rates = jnp.asarray(self.rates)
+        index = jax.random.randint(rate_key, (), 0, len(self.rates))
+        return {**state, "cbam_tariff_rate": rates[index]}
 
 
 class ActionWindow(RiceWrapper):

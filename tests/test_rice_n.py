@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import equinox as eqx
 import jax
 import jax.numpy as jnp
@@ -90,6 +92,19 @@ def test_presets(n):
     assert params.ximport.shape == (n, n)
 
 
+def test_vulnerability_nine_region_params():
+    region_dir = (
+        Path(__file__).resolve().parents[1]
+        / "src"
+        / "rice_n"
+        / "params"
+        / "9_regions_vuln"
+    )
+    params = load_params(region_dir)
+    assert params.num_regions == 9
+    assert params.ximport.shape == (9, 9)
+
+
 def test_params_from_directory(tmp_path):
     region = "_RICE_CONSTANT: {xK_0: %s, xM_AT_0: %s, ximport: {'1': 0.1, '2': 0.2}}"
     (tmp_path / "1.yml").write_text(region % (10, 900))
@@ -129,6 +144,29 @@ def test_gradient_with_respect_to_params():
     grads = grad(PARAMS)
     assert (grads.xa_2 < 0).all()  # more damages, less utility
     assert jax.tree.all(jax.tree.map(lambda g: jnp.isfinite(g).all(), grads))
+
+
+@pytest.mark.parametrize(
+    ("carbon", "temperature", "expected"),
+    [
+        (FairCarbon(), FairTemperature(), 4.40),
+        (AR5Carbon(), DiceTemperature(), 4.34),
+        (DFairCarbon(), DFairTemperature(), 3.86),
+    ],
+)
+def test_fair_family_float32_rollout_is_finite(carbon, temperature, expected):
+    env = Rice(PARAMS, carbon=carbon, temperature=temperature, trade=NoTrade())
+    decisions = {
+        "savings_rate": jnp.full(3, 0.25, dtype=jnp.float32),
+        "mitigation_rate": jnp.zeros(3, dtype=jnp.float32),
+    }
+    _, state = env.reset(KEY)
+    for _ in range(PARAMS.xN):
+        state = env.advance(KEY, state, decisions)
+
+    temperature_2115 = state["global_temperature"][0]
+    assert jnp.isfinite(temperature_2115)
+    np.testing.assert_allclose(temperature_2115, expected, atol=0.12, rtol=0.0)
 
 
 def test_custom_parts():

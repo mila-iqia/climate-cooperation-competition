@@ -38,7 +38,6 @@ os.environ.setdefault("JAX_PLATFORMS", "cpu")
 
 import jax
 import jax.numpy as jnp
-import _mrio
 import numpy as np
 
 GOLDEN_DIR = Path(__file__).parent / "goldens"
@@ -78,15 +77,7 @@ CASES: list[Case] = [
     # No trade
     Case("notrade_3_random", 3, {"disable_trading": True}),
     Case("notrade_7_fixed", 7, {"disable_trading": True}, policy="fixed"),
-    # Climate model variants
-    # FaIR: the alpha root finder breaks down in the last steps on this branch (depending
-    # on the trajectory it raises "root is not contained in [lower, upper]" or the
-    # temperature becomes NaN), see PENDING_FOR_REFACTOR.md A5. Only the first 18 steps are kept.
-    Case("fair_3_random", 3, {"carbon_model": "FaIR", "temperature_calibration": "FaIR"}, num_steps=18),
-    Case("fair_3_fixed", 3, {"carbon_model": "FaIR", "temperature_calibration": "FaIR"}, policy="fixed", num_steps=18),
-    Case("dfair_7_random", 7, {"carbon_model": "DFaIR", "temperature_calibration": "DFaIR"}),
-    Case("dfair_3_fixed", 3, {"carbon_model": "DFaIR", "temperature_calibration": "DFaIR"}, policy="fixed"),
-    Case("ar5_3_random", 3, {"carbon_model": "AR5"}),
+    # Climate model variants with shared source equations
     Case("dmg_updated_3_random", 3, {"dmg_function": "updated"}),
     # Rewards and trade-welfare switches
     Case("level_reward_3_random", 3, {"diff_reward_mode": False}),
@@ -113,12 +104,6 @@ CASES: list[Case] = [
     # NOTE: relative_reward_mode=True is not covered: it crashes at construction in
     # rice_jax (PENDING_FOR_REFACTOR.md D1).
 ]
-
-if _mrio.TABLES.exists():
-    CASES += [
-        Case(f"mrio_{name}", 9, kwargs, seed=seed, scenario=scenario)
-        for name, (scenario, kwargs, seed) in _mrio.SPECS.items()
-    ]
 
 CASES_BY_NAME = {c.name: c for c in CASES}
 assert len(CASES_BY_NAME) == len(CASES), "duplicate case names"
@@ -182,14 +167,11 @@ def _rice_jax_adapter(case: Case) -> Adapter:
     except ImportError as e:
         raise AdapterNotAvailable(f"rice_jax not importable: {e}") from e
 
-    if case.name.startswith("mrio_"):
-        env = _mrio.build_rice_jax(case)
-    else:
-        env = getattr(scenarios, case.scenario)(
-            region_params=load_region_yamls(case.num_regions),
-            num_regions=case.num_regions,
-            **case.env_kwargs,
-        )
+    env = getattr(scenarios, case.scenario)(
+        region_params=load_region_yamls(case.num_regions),
+        num_regions=case.num_regions,
+        **case.env_kwargs,
+    )
     key = jax.random.PRNGKey(case.seed)  # Rice is deterministic; the key is unused
 
     def reset():
@@ -285,8 +267,7 @@ def _rice_jax_observation(env, state: dict, observation: np.ndarray) -> np.ndarr
 
 
 def _rice_n_adapter(case: Case) -> Adapter:
-    is_mrio = case.name.startswith("mrio_")
-    env = _mrio.build_rice_n(case) if is_mrio else _build_rice_n(case)
+    env = _build_rice_n(case)
     key = jax.random.PRNGKey(case.seed)
 
     # Entries that rice_jax always has: never updated by its base model, and
@@ -312,8 +293,7 @@ def _rice_n_adapter(case: Case) -> Adapter:
         return obs, rewards, terminated, truncated, state
 
     def state_dict(state):
-        extra = _mrio.rice_jax_state(env, state) if is_mrio else {}
-        return constant | extra | {k: np.asarray(v) for k, v in state.items()}
+        return constant | {k: np.asarray(v) for k, v in state.items()}
 
     def reset_with_state():
         obs, state = reset()
@@ -325,9 +305,8 @@ def _rice_n_adapter(case: Case) -> Adapter:
 
     def obs_dict(obs_and_state):
         obs, state = obs_and_state
-        to_rice_jax = _mrio.rice_jax_observation if is_mrio else _rice_jax_observation
         return {
-            agent: (to_rice_jax(env, state, vector), masks)
+            agent: (_rice_jax_observation(env, state, vector), masks)
             for agent, (vector, masks) in _jym_obs_dict(obs).items()
         }
 

@@ -191,3 +191,7 @@ def load_params(regions: int | str | Path = 3) -> RiceParams:
             for k, v in values.items()
         }
     )
+
+
+from .mrio import MRIOData as MRIOData
+from .mrio import load_mrio as load_mrio
