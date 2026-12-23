@@ -1,14 +1,36 @@
 from collections.abc import Callable
+from dataclasses import replace
 
 import equinox as eqx
 import jax
 import jax.numpy as jnp
+from jaxtyping import Array
 
 from ..._base import Action
 from ...components import NoTrade, TradeModel
+from ...params import RiceParams
 from ...rice import Rice
 from .cbam import CBAM, ClubCBAM, by_burden
 from .data import MRIOData
+
+
+class _TransitionCostAbatement(eqx.Module):
+    base_fn: Callable
+    coefficient: float
+    cost_of_decreases: bool = eqx.field(static=True)
+
+    def __call__(
+        self, params: RiceParams, state: dict, mitigation_rate: Array
+    ) -> Array:
+        base_cost = self.base_fn(params, state, mitigation_rate)
+        change = mitigation_rate - state["mitigation_rates_all_regions"]
+        if not self.cost_of_decreases:
+            change = jnp.maximum(change, 0.0)
+        transition_cost = self.coefficient * (
+            change / float(params.xDelta)
+        ) ** 2
+        remaining = jnp.clip(1.0 - transition_cost, 0.0, 1.0)
+        return 1.0 - (1.0 - base_cost) * remaining
 
 
 class RiceMRIO(Rice):
@@ -75,9 +97,16 @@ class RiceMRIO(Rice):
         }
 
     def transition(self, key, state, decisions):
-        previous_mitigation = state["mitigation_rates_all_regions"]
-        state = super().transition(key, state, decisions)  # without trade
-        state = self.pay_for_transition(state, previous_mitigation)
+        # Inject MRIO cost into Rice's pre-investment abatement-cost stage.
+        env = replace(
+            self,
+            abatement_cost_fn=_TransitionCostAbatement(
+                self.abatement_cost_fn,
+                self.transition_cost,
+                self.transition_cost_of_decreases,
+            ),
+        )
+        state = super(RiceMRIO, env).transition(key, state, decisions)
         output = state["gross_output_all_regions"]
         investment = state["investment_all_regions"]
 
@@ -120,20 +149,6 @@ class RiceMRIO(Rice):
             "utility_all_regions": utility,
             "utility_times_welfloss_all_regions": utility
             * self.welfare_multiplier(state, imports, cbam.tariffs),
-        }
-
-    def pay_for_transition(self, state, previous_mitigation):
-        change = state["mitigation_rates_all_regions"] - previous_mitigation
-        if not self.transition_cost_of_decreases:
-            change = jnp.maximum(change, 0.0)
-        cost = self.transition_cost * (change / float(self.params.xDelta)) ** 2
-        remaining = jnp.clip(1.0 - cost, 0.0, 1.0)
-        abatement_cost = state["abatement_cost_all_regions"] + cost
-        return {
-            **state,
-            "gross_output_all_regions": state["gross_output_all_regions"] * remaining,
-            "investment_all_regions": state["investment_all_regions"] * remaining,
-            "abatement_cost_all_regions": jnp.clip(abatement_cost, 0.0, 1.0),
         }
 
     def destination_shares(self, state, reallocation):

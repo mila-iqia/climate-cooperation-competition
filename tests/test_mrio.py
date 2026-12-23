@@ -104,8 +104,60 @@ def test_transfers():
 
 def test_transition_cost():
     env, free = make_env(transition_cost=10.0), make_env()
-    output = "gross_output_all_regions"
-    assert (advance(env, decide())[output] < advance(free, decide())[output]).all()
+    _, initial = env.reset(KEY)
+    state = env.advance(KEY, initial, decide())
+    free_state = advance(free, decide())
+    change = decide()["mitigation_rate"] - initial["mitigation_rates_all_regions"]
+    transition_cost = env.transition_cost * (change / env.params.xDelta) ** 2
+    remaining = jnp.clip(1.0 - transition_cost, 0.0, 1.0)
+    np.testing.assert_allclose(
+        state["gross_output_all_regions"],
+        free_state["gross_output_all_regions"] * remaining,
+        rtol=1e-6,
+        atol=1e-6,
+    )
+    np.testing.assert_allclose(
+        state["investment_all_regions"],
+        free_state["investment_all_regions"] * remaining,
+        rtol=1e-6,
+        atol=1e-6,
+    )
+    expected_capital = (
+        jnp.power(1 - env.params.xdelta_K, env.params.xDelta)
+        * initial["capital_all_regions"]
+        + env.params.xDelta * state["investment_all_regions"]
+    )
+    np.testing.assert_allclose(
+        state["capital_all_regions"], expected_capital, rtol=1e-6, atol=1e-6
+    )
+
+
+def test_transition_cost_null():
+    baseline = advance(make_env(), decide())
+    zero_cost = advance(make_env(transition_cost=0.0), decide())
+    for baseline_leaf, zero_cost_leaf in zip(
+        jax.tree.leaves(baseline), jax.tree.leaves(zero_cost), strict=True
+    ):
+        assert jnp.allclose(baseline_leaf, zero_cost_leaf, atol=1e-6)
+
+
+def test_transition_cost_wraps_custom_abatement_fn():
+    def no_abatement(params, state, mitigation_rate):
+        return jnp.zeros_like(mitigation_rate)
+
+    env = make_env(transition_cost=10.0, abatement_cost_fn=no_abatement)
+    _, initial = env.reset(KEY)
+    state = env.advance(KEY, initial, decide())
+    change = decide()["mitigation_rate"] - initial["mitigation_rates_all_regions"]
+    transition_cost = env.transition_cost * (change / env.params.xDelta) ** 2
+    expected_output = (
+        state["damages_all_regions"]
+        * (1.0 - jnp.clip(transition_cost, 0.0, 1.0))
+        * state["production_all_regions"]
+    )
+    np.testing.assert_allclose(
+        state["gross_output_all_regions"], expected_output, rtol=1e-6, atol=1e-6
+    )
 
 
 def test_welfare_loss_is_not_for_clubs():
