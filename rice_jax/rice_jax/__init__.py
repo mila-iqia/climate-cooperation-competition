@@ -11,6 +11,7 @@ from .core.scenarios import (
 from .mrio.env import RiceMRIO as RiceMRIO
 from .mrio.scenarios import (
     MRIOClubCBAM as MRIOClubCBAM,
+    MRIOClubMediator as MRIOClubMediator,
     MRIOMultiClub as MRIOMultiClub,
     MRIOSectoralClub as MRIOSectoralClub,
     ThemisRiceMRIO as ThemisRiceMRIO,

@@ -1,4 +1,5 @@
 from ._helpers import (
+    gini as gini,
     i_to_agent_str as i_to_agent_str,
     load_region_yamls as load_region_yamls,
     oneoveralpha_objective_function as oneoveralpha_objective_function,

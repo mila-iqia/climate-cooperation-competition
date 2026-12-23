@@ -36,12 +36,22 @@ import jax.numpy as jnp  # noqa: E402
 import jaxnasium as jym  # noqa: E402
 import numpy as np  # noqa: E402
 
-from _experiment_util import get_output_dir, run_single_episode, with_log_info_fn  # noqa: E402
+from _experiment_util import (  # noqa: E402
+    get_log_dir,
+    get_output_dir,
+    run_single_episode,
+    with_log_info_fn,
+)
 from pls_club.config import pls_train_kwargs  # noqa: E402
 from pls_club.env import PLSClubTariffAmbition  # noqa: E402
 from pls_club.shield import ShieldedCategoricalLayer  # noqa: E402
 from rice_jax import BasicClubTariffAmbition  # noqa: E402
-from rice_jax.training import LoggingPPO  # noqa: E402
+from rice_jax.training import (  # noqa: E402
+    LoggingPPO,
+    make_combined_log_fn,
+    make_csv_log_fn,
+    make_print_log_fn,
+)
 from rice_jax.utils import load_region_yamls  # noqa: E402
 
 
@@ -83,9 +93,22 @@ def _run_condition(condition: str, args) -> dict:
         if condition == "pls_shield"
         else {}
     )
+    train_kwargs = pls_train_kwargs(total_timesteps=args.timesteps)
+    log_dir = get_log_dir(str(_PLS_ROOT / "training_logs"))
+    os.makedirs(log_dir, exist_ok=True)
+    csv_path = os.path.join(log_dir, f"tariff_ambition_{condition}_{args.seed}.csv")
+    num_iters = (
+        train_kwargs["total_timesteps"]
+        // train_kwargs["num_steps"]
+        // train_kwargs["num_envs"]
+    )
+    log_fn = make_combined_log_fn(
+        make_print_log_fn(num_iterations=num_iters),
+        make_csv_log_fn(csv_path),
+    )
     ppo = LoggingPPO(
-        **pls_train_kwargs(total_timesteps=args.timesteps),
-        log_function=lambda _d, _i: None,
+        **train_kwargs,
+        log_function=log_fn,
         actor_kwargs=actor_kwargs,
     )
     seed = args.seed + (10_000 if condition == "pls_shield" else 0)

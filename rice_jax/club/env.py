@@ -22,7 +22,7 @@ import jaxnasium as jym
 from jaxnasium import Discrete, MultiDiscrete
 
 from rice_jax.core.env import Rice
-from rice_jax.utils import i_to_agent_str
+from rice_jax.utils import gini, i_to_agent_str
 
 MEDIATOR = "mediator"
 # "mediator" < "region-XX" in sorted pytree key order, so the mediator is
@@ -35,8 +35,13 @@ class RiceClubMediator(Rice):
 
     negotiation_on: bool = True  # required: reuses the 3-stage step cycle
 
-    mediator_reward_mode: Literal["emissions", "members"] = "emissions"
+    mediator_reward_mode: Literal[
+        "emissions", "members", "utilitarian", "rawlsian", "composite"
+    ] = "emissions"
     mediator_reward_scale: float = 0.01  # scales -global_emissions to ~region reward magnitude
+    # (w_temp, w_equity, w_members) for mediator_reward_mode="composite":
+    #   w_temp·(−emissions·scale) + w_equity·(−Gini(C/capita)) + w_members·mean(membership)
+    composite_weights: tuple[float, float, float] = (1.0, 1.0, 0.0)
     # (min_mitigation, tariff) in [0, 1]; bypasses the mediator policy when set
     fixed_club_params: tuple[float, float] | None = None
 
@@ -262,6 +267,25 @@ class RiceClubMediator(Rice):
             # action-independent and leave the policy gradient unchanged.
             mediator_reward = (
                 -new_state["global_emissions"] * self.mediator_reward_scale
+            )
+        elif self.mediator_reward_mode == "utilitarian":
+            mediator_reward = (
+                jnp.sum(new_state["utility_all_regions"]) * self.mediator_reward_scale
+            )
+        elif self.mediator_reward_mode == "rawlsian":
+            # Min-utility limit of prioritarianism (Adler et al. 2017).
+            mediator_reward = (
+                jnp.min(new_state["utility_all_regions"]) * self.mediator_reward_scale
+            )
+        elif self.mediator_reward_mode == "composite":
+            w_temp, w_equity, w_members = self.composite_weights
+            consumption_pc = new_state["aggregate_consumption"] / (
+                new_state["labor_all_regions"] + 1e-8
+            )
+            mediator_reward = (
+                w_temp * (-new_state["global_emissions"] * self.mediator_reward_scale)
+                + w_equity * (-gini(consumption_pc))
+                + w_members * jnp.mean(new_state["club_membership"])
             )
         else:
             raise ValueError(

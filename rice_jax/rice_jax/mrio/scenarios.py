@@ -3,7 +3,9 @@
 from typing import Any
 
 import equinox as eqx
+import jax
 import jax.numpy as jnp
+import jaxnasium as jym
 import numpy as np
 from jaxnasium import Discrete, MultiDiscrete
 
@@ -11,8 +13,13 @@ from ..core.scenarios import (
     apply_themis_settlement,
     resolve_themis_membership,
 )
-from ..utils import i_to_agent_str
+from ..utils import gini, i_to_agent_str
 from .env import RiceMRIO
+
+MEDIATOR = "mediator"
+# "mediator" < "region-XX" in sorted pytree key order, so the mediator is
+# row 0 in the stacked per-action arrays produced by `process_actions`.
+_MED = 0
 
 
 class _MRIOClubBase(RiceMRIO):
@@ -354,6 +361,280 @@ class MRIOMultiClub(_MRIOClubBase):
             astr = i_to_agent_str(agent_id)
             obs[astr]["club_id"] = state["club_id"].astype(jnp.float32)
         return obs
+
+
+class MRIOClubMediator(_MRIOClubBase):
+    """M1 — Learned mediator designs the CBAM club (Phase 2M).
+
+    Replaces the anchor-proposes mechanism of :class:`_MRIOClubBase` with a
+    dedicated ``"mediator"`` agent that proposes the club's terms each
+    negotiation cycle:
+
+    - ``club_rate``          — mitigation floor required of members (the club's
+      reference MAC for the border levy);
+    - ``club_revenue_share`` — fraction of the club CBAM pool recycled to
+      **non-members** through the Phase 2B transfer machinery (allocation rule
+      per ``transfer_allocation``, disbursement per ``transfer_mode``).  The
+      mediator thereby trades off the member rebate (join incentive) against
+      outsider finance (mitigation incentive).
+
+    Regions no longer propose; they only accept/reject via ``club_join``.
+    Stage cycle (current_timestep % 3): 0 = climate/economy, 1 = mediator
+    proposes, 2 = regions vote.  Membership is re-decided every cycle, with
+    the anchor (``eu_region_idx``) always a member.
+
+    The mediator joins the agent dict with the same action/obs structure as
+    regions (required by ``process_actions`` and the shared-policy PPO);
+    role-irrelevant slots are pinned via action masks and a ``role_flag``
+    observation feature differentiates roles (same pattern as
+    ``club.env.RiceClubMediator``).
+
+    Literature:
+    - Nordhaus (2015, AER 105(4)) — club penalty/accession dynamics.
+    - Zheng et al. (2022, Sci. Adv.) AI Economist — two-level RL mechanism
+      design (planner + agents).
+    - Ivanov et al. (2023) "Mediated Multi-Agent RL" — learned-mediator concept.
+    - Adler et al. (2017, Nat. Clim. Change) — prioritarian objectives
+      (``rawlsian`` reward mode).
+    """
+
+    # {"emissions","members","utilitarian","rawlsian","composite"}
+    mediator_reward_mode: str = eqx.field(static=True, default="emissions")
+    mediator_reward_scale: float = eqx.field(static=True, default=0.01)
+    # (club_rate, club_revenue_share) in [0,1]; bypasses the mediator policy
+    # when set (sanity/null experiments).
+    fixed_club_params: tuple | None = eqx.field(static=True, default=None)
+    # (w_temp, w_equity, w_members) for mediator_reward_mode="composite":
+    #   w_temp·(−emissions·scale) + w_equity·(−Gini(C/capita)) + w_members·mean(membership)
+    composite_weights: tuple = eqx.field(static=True, default=(1.0, 1.0, 0.0))
+    # When True and eu_mitigation_schedule is set, the mediator's offer is
+    # floored at the scheduled EU rate (credible-anchor ablation; EU Climate
+    # Law 2021/1119 ramp) — same cap as _MRIOClubBase at (D-1)/D.
+    mediator_schedule_floor: bool = eqx.field(static=True, default=False)
+
+    def __check_init__(self):
+        if not self.negotiation_on:
+            raise ValueError("MRIOClubMediator requires negotiation_on=True")
+
+    @property
+    def agent_keys(self) -> list[str]:
+        return [i_to_agent_str(i) for i in range(self.num_regions)] + [MEDIATOR]
+
+    # ------------------------------------------------------------------ spaces
+    @property
+    def action_space(self) -> dict:
+        # Region MRIO actions + club actions, identical structure for every
+        # agent (required by process_actions); masks pin role-irrelevant slots.
+        region_actions = RiceMRIO.action_space.fget(self)[i_to_agent_str(0)]
+        D = self.num_discrete_action_levels
+        actions = {
+            **region_actions,
+            "club_join": Discrete(2),            # regions only
+            "club_rate": Discrete(D),            # mediator only
+            "club_revenue_share": Discrete(D),   # mediator only
+        }
+        return {agent: actions for agent in self.agent_keys}
+
+    @property
+    def observation_space(self) -> dict:
+        obs, _ = self.reset(jax.random.PRNGKey(0))
+
+        def agent_space(agent_obs):
+            return jym.AgentObservation(
+                observation=jym.Box(
+                    low=-9999,
+                    high=9999,
+                    shape=agent_obs.observation.shape,
+                    dtype=agent_obs.observation.dtype,
+                ),
+                action_mask=jax.tree.map(
+                    lambda m: jym.Box(low=0, high=1, shape=m.shape, dtype=m.dtype),
+                    agent_obs.action_mask,
+                ),
+            )
+
+        return {agent: agent_space(obs[agent]) for agent in self.agent_keys}
+
+    # ------------------------------------------------------------------ state
+    def _get_initial_state(self, key) -> dict:
+        state = super()._get_initial_state(key)
+        # Live recycled fraction designed by the mediator; overrides the static
+        # revenue_share field inside step 6b (see RiceMRIO transfer block).
+        state["club_revenue_share"] = jnp.float32(0.0)
+        return state
+
+    # ------------------------------------------------------------------ stages
+    def step_propose(self, state: dict, actions: dict) -> dict:
+        if not self.negotiation_on:
+            raise ValueError("Negotiation is not enabled")
+        # copy: lax.switch branches share the closed-over state dict
+        state = state.copy()
+        # process_actions already divided levels by num_discrete_action_levels
+        club_rate = actions["club_rate"][_MED].astype(jnp.float32)
+        club_rs = actions["club_revenue_share"][_MED].astype(jnp.float32)
+        if self.fixed_club_params is not None:
+            # derive from traced values: fresh scalar consts become jaxpr
+            # Literals, which break eager lax.switch in step_env
+            club_rate = club_rate * 0.0 + self.fixed_club_params[0]
+            club_rs = club_rs * 0.0 + self.fixed_club_params[1]
+        if self.mediator_schedule_floor and self.eu_mitigation_schedule is not None:
+            D = self.num_discrete_action_levels
+            sched = jnp.array(self.eu_mitigation_schedule, dtype=jnp.float32)
+            t_idx = jnp.clip(
+                jnp.int32(state["activity_timestep"]), 0, sched.shape[0] - 1
+            )
+            club_rate = jnp.maximum(club_rate, jnp.minimum(sched[t_idx], (D - 1.0) / D))
+        # Broadcast into the inherited proposals vector (anchor entry binds).
+        state["proposals"] = jnp.full(
+            self.num_regions, club_rate, dtype=jnp.float32
+        )
+        state["club_revenue_share"] = club_rs
+        return state
+
+    def step_evaluate_proposals(self, state: dict, actions: dict) -> dict:
+        if not self.negotiation_on:
+            raise ValueError("Negotiation is not enabled")
+        state = state.copy()
+        joins = actions["club_join"][_MED + 1 :] > 0           # (N,) region rows
+        membership = joins.at[self.eu_region_idx].set(True)    # anchor always in
+        club_rate = state["proposals"][self.eu_region_idx]     # mediator's offer
+        state["club_membership"] = membership
+        state["club_mitigation_rate"] = club_rate
+        state["minimum_mitigation_rate_all_regions"] = jnp.where(
+            membership, club_rate, 0.0
+        )
+        return state
+
+    def step_climate_and_economy(
+        self, state: dict[str, Any], actions: dict[str, Any]
+    ) -> dict[str, Any]:
+        # Slice the mediator (row 0) off the stacked per-action arrays; the
+        # climate/economy step is regions-only.
+        region_actions = {k: v[_MED + 1 :] for k, v in actions.items()}
+        return super().step_climate_and_economy(state, region_actions)
+
+    def calc_global_carbon_mass(
+        self, state: dict, productions, mitigation_rates
+    ) -> tuple:
+        global_carbon_mass, carbon_updates = super().calc_global_carbon_mass(
+            state, productions, mitigation_rates
+        )
+        if "global_emissions" not in carbon_updates:
+            # carbon_model="base" never updates global_emissions (frozen at its
+            # initial value), which would make the mediator emissions reward a
+            # constant; recompute it exactly as the base branch does internally
+            land_emissions = (
+                self.region_params.xE_L0
+                * (1 - self.region_params.xdelta_EL)
+                ** (state["activity_timestep"] - 1)
+                / self.num_regions
+            )
+            aux_m_all_regions = (
+                state["intensity_all_regions"] * (1 - mitigation_rates) * productions
+                + land_emissions
+            )
+            carbon_updates["global_emissions"] = jnp.sum(aux_m_all_regions)
+        return global_carbon_mass, carbon_updates
+
+    # ------------------------------------------------------------- obs & masks
+    def generate_observation(self, state: dict[str, Any]) -> dict[str, Any]:
+        obs = RiceMRIO.generate_observation(self, state)  # regions, compact MRIO
+        club_features = {
+            "club_membership": state["club_membership"].astype(jnp.float32),
+            "club_mitigation_rate": state["club_mitigation_rate"],
+            "club_revenue_share": state["club_revenue_share"],
+            # stage of the NEXT step, which this observation informs
+            "next_stage": jax.nn.one_hot((state["current_timestep"] + 1) % 3, 3),
+        }
+        min_mit = state["minimum_mitigation_rate_all_regions"]
+        for agent_id in range(self.num_regions):
+            astr = i_to_agent_str(agent_id)
+            obs[astr].update(club_features)
+            obs[astr]["own_membership"] = state["club_membership"][agent_id].astype(
+                jnp.float32
+            )
+            obs[astr]["own_min_mitigation"] = min_mit[agent_id]
+            obs[astr]["role_flag"] = jnp.float32(0.0)
+        # Same feature keys/shapes as regions so flattened obs lengths match.
+        region0 = obs[i_to_agent_str(0)]
+        obs[MEDIATOR] = {
+            **{k: jnp.zeros_like(v) for k, v in region0.items()},
+            # Globals/publics the mediator genuinely observes:
+            "activity_timestep": state["activity_timestep"],
+            "cbam_revenue": state["cbam_revenue"],
+            "cbam_tariff_rate": state["cbam_tariff_rate"],
+            "cbam_lambda": state["cbam_lambda"],
+            **club_features,
+            "role_flag": jnp.float32(1.0),
+        }
+        return obs
+
+    def generate_action_masks(self, state: dict) -> dict:
+        mask = RiceMRIO.generate_action_masks(self, state)  # regions, MRIO masks
+        D = self.num_discrete_action_levels
+        N = self.num_regions
+        NS = self.num_sectors
+        pin0 = np.concatenate([[1.0], np.zeros(D - 1)]).astype(np.float32)
+
+        for agent_id in range(N):
+            m = mask[i_to_agent_str(agent_id)]
+            m["club_join"] = np.ones(2, dtype=np.float32)
+            m["club_rate"] = pin0.copy()           # mediator-only slot
+            m["club_revenue_share"] = pin0.copy()  # mediator-only slot
+
+        # Mediator: climate-action slots pinned (sliced off anyway); club
+        # design slots free; join pinned to "stay out".
+        med: dict = {
+            "export_reallocation": np.tile(pin0, (NS * N, 1)),
+            "club_join": np.array([1.0, 0.0], dtype=np.float32),
+            "club_rate": np.ones(D, dtype=np.float32),
+            "club_revenue_share": np.ones(D, dtype=np.float32),
+        }
+        if not self.fixed_savings_rate:
+            med["savings_rate"] = pin0.copy()
+        if not self.no_mitigation:
+            med["mitigation_rate"] = pin0.copy()
+        mask[MEDIATOR] = med
+        return mask
+
+    # ----------------------------------------------------------------- rewards
+    def generate_rewards(self, new_state: dict, old_state: dict) -> dict:
+        rewards = super().generate_rewards(new_state, old_state)
+        membership = new_state["club_membership"].astype(jnp.float32)
+        if self.mediator_reward_mode == "members":
+            # Nordhaus (2015) participation objective.
+            mediator_reward = jnp.mean(membership)
+        elif self.mediator_reward_mode == "emissions":
+            # Absolute (not diff) reward; a worst-case-baseline offset would be
+            # action-independent and leave the policy gradient unchanged.
+            mediator_reward = (
+                -new_state["global_emissions"] * self.mediator_reward_scale
+            )
+        elif self.mediator_reward_mode == "utilitarian":
+            mediator_reward = (
+                jnp.sum(new_state["utility_all_regions"]) * self.mediator_reward_scale
+            )
+        elif self.mediator_reward_mode == "rawlsian":
+            # Min-utility limit of prioritarianism (Adler et al. 2017).
+            mediator_reward = (
+                jnp.min(new_state["utility_all_regions"]) * self.mediator_reward_scale
+            )
+        elif self.mediator_reward_mode == "composite":
+            w_temp, w_equity, w_members = self.composite_weights
+            consumption_pc = new_state["aggregate_consumption"] / (
+                new_state["labor_all_regions"] + 1e-8
+            )
+            mediator_reward = (
+                w_temp * (-new_state["global_emissions"] * self.mediator_reward_scale)
+                + w_equity * (-gini(consumption_pc))
+                + w_members * jnp.mean(membership)
+            )
+        else:
+            raise ValueError(
+                f"Unknown mediator_reward_mode: {self.mediator_reward_mode}"
+            )
+        rewards[MEDIATOR] = mediator_reward
+        return rewards
 
 
 class ThemisRiceMRIO(RiceMRIO):

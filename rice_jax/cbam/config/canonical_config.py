@@ -189,6 +189,7 @@ _EXPERIMENT_LEVEL_OVERRIDES: frozenset[str] = frozenset(
         "transfer_pool_multiplier",  # Experiment C: external finance amplifier (NCQG scale)
         "transfer_mode",  # "consumption" vs "abatement"
         "transfer_allocation",  # allocation rule
+        "club_fiscal_share",  # Phase 2G (G1): domestic carbon-price revenue pool
         "eu_mitigation_schedule",  # required for non-trivial differential τ_eff
         "zero_abatement_cost",  # litmus L2
         "no_mitigation",  # litmus L1

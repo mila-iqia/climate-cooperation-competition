@@ -301,7 +301,44 @@ class RiceMRIO(Rice):
     #       [LITERATURE NEEDED: peer-reviewed hybrid effort×vulnerability rule
     #       for CBAM specifically — emerging as of 2026; closest anchor is
     #       Böhringer et al. (2010) §5 combined OBA+intensity rebate analysis]
+    #
+    #   "damages" (Phase 2G, scheme G5): proportional to realized climate
+    #       damage loss (1 − D_r(T)) · production_r, where D_r is the Nordhaus
+    #       (2017) damage multiplier already computed each step.  Ex-post
+    #       loss-and-damage targeting, in contrast to "vulnerability" which is
+    #       ex-ante exposure targeting.
+    #       Grounded in: UNFCCC Fund for Responding to Loss and Damage (FRLD,
+    #       operationalised COP28 2023); Nordhaus (2017) DICE-2016R damage fn.
     transfer_allocation: str = eqx.field(static=True, default="burden")
+
+    # ── Phase 2G, scheme G1: domestic carbon-price revenue pool ─────────────
+    # Fraction of sponsors' *implied domestic carbon-price revenue* contributed
+    # to the transfer pool each step.  0.0 (default) = inert (bit-identical to
+    # prior behaviour; the G1 code path is not traced).
+    #
+    # Mechanism: in RICE, μ is a quantity instrument whose shadow carbon price
+    # is the marginal abatement cost MAC_r(μ_r, t) = p_b·(1−δ_pb)^(t−1)·μ^(θ₂−1)
+    # (self._mac, Nordhaus 2017 DICE-2016R eq. 9).  A region "running an ETS"
+    # at that price collects revenue on residual covered emissions:
+    #
+    #   carbon_revenue_r [$T] = MAC_r(μ_r) [$ / tCO₂]
+    #                           × σ_r·(1−μ_r)·production_r [GtCO₂] / 1000
+    #
+    # Units: xp_b is the backstop price in $/tCO₂ (550 in the default yamls),
+    # so MAC at μ≈0.5, θ₂=2.6 ≈ $180/tCO₂ — inside the plausible SCC band
+    # (IMF ICPF floors $25–75, Parry/Black/Roaf 2021; Rennert et al. 2022
+    # SCC ≈ $185/tCO₂).  σ·production is in GtCO₂ (matches aux_m in
+    # calc_global_carbon_mass), so /1000 converts $bn → $T, the output unit.
+    #
+    # Sponsors: state["club_membership"] when a club scenario provides it,
+    # otherwise the EU alone.  The contribution is a REAL fiscal outlay —
+    # it is subtracted from sponsor consumption after transfers are disbursed.
+    #
+    # Grounded in: Parry, Black & Roaf (2021) IMF Staff Climate Note — carbon
+    # price floor with pooled/differentiated revenue; Cramton, MacKay,
+    # Ockenfels & Stoft (2017) "Global Carbon Pricing" — price commitment as
+    # the negotiable instrument; Chiroleu-Assouline & Fodha (2014) recycling.
+    club_fiscal_share: float = eqx.field(static=True, default=0.0)
 
     # ── CBAM tariff mode ──────────────────────────────────────────────────────
     # Controls how the effective CBAM tariff rate is computed each step.
@@ -507,6 +544,13 @@ class RiceMRIO(Rice):
             state["cbam_lambda"] = jnp.float32(self.cbam_lambda_init)
             # Phase 2B: transfer received by each region this step.
             state["transfer_received"] = jnp.zeros(self.num_regions, dtype=jnp.float32)
+            # Phase 2G (G1): per-region carbon-revenue contribution this step.
+            # Key only exists when the G1 channel is active, so the base state
+            # pytree is unchanged at club_fiscal_share=0 (canonical null).
+            if self.club_fiscal_share > 0.0:
+                state["carbon_revenue_contrib"] = jnp.zeros(
+                    self.num_regions, dtype=jnp.float32
+                )
             # Current destination-allocation logit anchor (NR, NS, NR).
             # Initialised to the 2016 MRIO baseline; updated each step when
             # dest_alloc_persistence > 0.
@@ -1081,6 +1125,43 @@ class RiceMRIO(Rice):
         # the CBAM cost accounting.  At default multiplier=1.0 this is a no-op.
         effective_pool = pool * self.transfer_pool_multiplier
 
+        # ── Club awareness (Phase 2M/2G member-exclusion patch) ────────────
+        # Club scenarios carry a membership mask in state; base RiceMRIO does
+        # not, so these branches are statically absent there (bit-identical).
+        club_membership = state.get("club_membership", None)
+        nonmember_f = (
+            1.0 - club_membership.astype(jnp.float32)
+            if club_membership is not None
+            else None
+        )
+        # Phase 2M (M1): a mediator may set the recycled fraction per cycle via
+        # state["club_revenue_share"]; otherwise the static field applies.
+        revenue_share = state.get(
+            "club_revenue_share", jnp.float32(self.revenue_share)
+        )
+
+        # ── Phase 2G, scheme G1: domestic carbon-price revenue pool ────────
+        # See club_fiscal_share field docstring for mechanism, units, and
+        # literature.  Sponsors = club members when a club scenario provides
+        # a membership mask, else the EU alone.
+        carbon_contrib = None
+        if self.club_fiscal_share > 0.0:
+            mu_g1 = state["mitigation_rates_all_regions"]                # (NR,)
+            mac_g1 = self._mac(mu_g1, state["activity_timestep"])        # $/tCO2
+            residual_emissions = (
+                state["intensity_all_regions"]
+                * (1.0 - mu_g1)
+                * state["production_all_regions"]
+            )                                                            # GtCO2
+            carbon_revenue = mac_g1 * residual_emissions / 1000.0        # $T
+            sponsor_f = (
+                club_membership.astype(jnp.float32)
+                if club_membership is not None
+                else jnp.zeros(self.num_regions).at[self.eu_region_idx].set(1.0)
+            )
+            carbon_contrib = self.club_fiscal_share * carbon_revenue * sponsor_f
+            effective_pool = effective_pool + carbon_contrib.sum()
+
         # ── Allocation rule ────────────────────────────────────────────────
         if self.transfer_allocation == "effort":
             # Proportional to current mitigation rate μ_r.
@@ -1113,14 +1194,33 @@ class RiceMRIO(Rice):
             w   = mu * vul
             w   = w.at[self.eu_region_idx].set(0.0)
             burden_share = w / (w.sum() + 1e-8)
+        elif self.transfer_allocation == "damages":
+            # Phase 2G (G5): proportional to realized climate damage loss
+            # (1 − D_r)·production_r, where D_r is the damage multiplier the
+            # parent step already computed (Nordhaus 2017 DICE-2016R damage fn;
+            # state["damages_all_regions"] is the retained fraction D).
+            # Ex-post loss-and-damage targeting — UNFCCC FRLD (COP28 2023).
+            dmg_loss = (
+                1.0 - state["damages_all_regions"]
+            ) * state["production_all_regions"]                        # (NR,) $T
+            dmg_loss = dmg_loss.at[self.eu_region_idx].set(0.0)
+            burden_share = dmg_loss / (dmg_loss.sum() + 1e-8)
         else:
             # "burden" (default): proportional to raw CBAM cost c_r.
             # Böhringer, Fischer & Rosendahl (2010) §4: mimics OBA for foreign
             # producers, offsetting trade barrier but risking moral hazard.
             burden_share = cbam_cost_raw / (pool + 1e-8)               # (NR,)
 
-        transfer_received = self.revenue_share * effective_pool * burden_share   # (NR,)
+        # Member-exclusion patch (Phase 2M/2G): in club scenarios the whole
+        # club collects — all members are sponsors, none are recipients.
+        if nonmember_f is not None:
+            burden_share = burden_share * nonmember_f
+            burden_share = burden_share / (burden_share.sum() + 1e-8)
+
+        transfer_received = revenue_share * effective_pool * burden_share   # (NR,)
         transfer_received = transfer_received.at[self.eu_region_idx].set(0.0)
+        if nonmember_f is not None:
+            transfer_received = transfer_received * nonmember_f
 
         if self.transfer_mode == "abatement":
             # Mode B — earmarked abatement subsidy, no consumption spillover.
@@ -1153,6 +1253,12 @@ class RiceMRIO(Rice):
             # Full transfer added to consumption as a lump-sum cash payment.
             # Net effective CBAM cost = (1 - revenue_share) * cbam_cost[r].
             consumptions = consumptions + transfer_received
+
+        # Phase 2G (G1): the sponsors' carbon-revenue contribution is a real
+        # fiscal outlay — deduct it from sponsor consumption (floored like the
+        # Themis settlement to keep U(C) defined).
+        if carbon_contrib is not None:
+            consumptions = jnp.maximum(consumptions - carbon_contrib, 1e-8)
 
         # 7. Welfare-loss multiplier.
         #
@@ -1227,6 +1333,8 @@ class RiceMRIO(Rice):
                 "dest_alloc_current": dest_alloc_new,
             }
         )
+        if carbon_contrib is not None:
+            state["carbon_revenue_contrib"] = carbon_contrib
         return state
 
     # ------------------------------------------------------------------ validation

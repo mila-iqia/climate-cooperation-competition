@@ -34,8 +34,16 @@ rice_jax/
 | Full CBAM experiment + logs | `uv run python run_cbam_experiment.py cbam/drivers/cbam_litmus_mechanism.py --depth train --timesteps 1_000_000` |
 | Train + post-hoc scorecard | add `--depth full` to the above |
 | Re-run post-hoc only | `uv run python run_cbam_experiment.py --posthoc-only cbam/experiment_results/<run_folder>` |
+| Analytical CBAM crowd-out and club-finance screen (no PPO) | `uv run python -m cbam.posthoc.club_finance_analysis --prices 25,50 --members 3,5,7` |
 
 Standalone drivers write to `plots/` and `training_logs/` by default; `run_cbam_experiment.py` redirects them into `cbam/experiment_results/<script>_<timestamp>/` via `CBAM_EXPERIMENT_DIR`. More detail: [`rice_jax/RICE_MRIO_README.md`](rice_jax/RICE_MRIO_README.md).
+
+The club-finance screen compares CBAM on/off, Themis settlement on/off, and
+pinned/open dirty exports. Its mitigation and export choices are a one-step
+conditional regional-reward maximisation, not a learned policy or equilibrium.
+It also writes fixed-action participation accounting, MAC/settlement tables,
+and a run-specific `report.md`; see `notes/CBAM_ROADMAP.md` Phase 2G for scope
+and interpretation limits.
 
 ---
 

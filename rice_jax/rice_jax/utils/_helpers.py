@@ -20,6 +20,20 @@ def i_to_agent_str(i, prefix="region-", suffix="") -> str:
     return f"{prefix}{i:02d}{suffix}"
 
 
+def gini(x):
+    """Gini coefficient of a 1-D array (jit-safe, sort-based).
+
+    G = Σ_i (2i − n − 1)·x_(i) / (n · Σ x) with x_(i) ascending-sorted.
+    Used for equity terms in mediator objectives (Phase 2M; Adler et al. 2017
+    prioritarian/equity-weighted climate policy evaluation).
+    """
+    x = jnp.asarray(x, dtype=jnp.float32)
+    n = x.shape[0]
+    xs = jnp.sort(x)
+    idx = jnp.arange(1, n + 1, dtype=jnp.float32)
+    return ((2.0 * idx - n - 1.0) * xs).sum() / (n * xs.sum() + 1e-8)
+
+
 def oneoveralpha_objective_function(
     oneoveralpha, a, tau, irf0, irC, irT, pert_carb_stock, temperature
 ):
