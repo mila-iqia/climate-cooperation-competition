@@ -13,3 +13,5 @@ from .negotiation import Negotiation as Negotiation
 from .rewards import DiffReward as DiffReward
 from .rewards import RelativeReward as RelativeReward
 from .rewards import CBAMPenalty as CBAMPenalty
+from .shield import PLSShield as PLSShield
+from .shield import mitigation_safety_weights as mitigation_safety_weights

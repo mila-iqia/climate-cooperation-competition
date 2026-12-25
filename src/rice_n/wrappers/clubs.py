@@ -26,6 +26,7 @@ class BasicClub(RiceWrapper):
     )  # regions that don't exist are ignored
     mitigation_rate: float = 0.8
     free_trade_among_members: bool = eqx.field(static=True, default=True)
+    enforce_mitigation_mask: bool = eqx.field(static=True, default=True)
 
     def __check_init__(self):
         levels = self.num_action_levels
@@ -62,6 +63,10 @@ class BasicClub(RiceWrapper):
             "is_club_member": jnp.asarray(self.is_member)[:, None],
         }
 
+    def mitigation_floor(self, state):
+        member_floor = jnp.where(self.is_member, self.mitigation_rate, 0.0)
+        return jnp.maximum(self._env.mitigation_floor(state), member_floor)
+
     def action_masks(self, state):
         masks = self._env.action_masks(state)
         member = self.is_member
@@ -69,14 +74,25 @@ class BasicClub(RiceWrapper):
         member_tariffs = self.levels_from(shortfall)  # [partner, level]
         if self.free_trade_among_members:
             no_tariff = jnp.arange(self.num_action_levels) == 0
-            member_tariffs = jnp.where(member[:, None], no_tariff, member_tariffs)
-        return {
-            **masks,
-            "mitigation_rate": jnp.where(
+            if self.enforce_mitigation_mask:
+                exempt = member
+            else:
+                # Under soft enforcement (e.g. PLS), defecting members lose tariff exemption
+                # on subsequent steps (Nordhaus 2015 climate-club sanction).
+                exempt = member & (
+                    (state["activity_timestep"] == 0) | (shortfall <= 1e-3)
+                )
+            member_tariffs = jnp.where(exempt[:, None], no_tariff, member_tariffs)
+        mitigation = masks["mitigation_rate"]
+        if self.enforce_mitigation_mask:
+            mitigation = jnp.where(
                 member[:, None],
                 self.levels_from(self.mitigation_rate),
-                masks["mitigation_rate"],
-            ),
+                mitigation,
+            )
+        return {
+            **masks,
+            "mitigation_rate": mitigation,
             "import_tariff": jnp.where(
                 member[:, None, None], member_tariffs, masks["import_tariff"]
             ),
@@ -147,12 +163,16 @@ class BasicClubTariffAmbition(Negotiation):
     def action_masks(self, state):
         n, num_levels = self.num_regions, self.num_action_levels
         masks = self._env.action_masks(state)
-        allowed = self.levels_from(state["minimum_mitigation_rate_all_regions"])
+        mitigation = masks["mitigation_rate"]
+        if self.enforce_mitigation_mask:
+            mitigation = mitigation & self.levels_from(
+                state["minimum_mitigation_rate_all_regions"]
+            )
         tariffs = self.levels_from(self.shortfall(state))
         no_tariff = jnp.arange(num_levels) == 0
         return {
             **masks,
-            "mitigation_rate": masks["mitigation_rate"] & allowed,
+            "mitigation_rate": mitigation,
             "import_tariff": jnp.where(tariffs[:, :, :1], no_tariff, tariffs),
             "proposal": jnp.ones((n, num_levels), dtype=bool),
             "proposal_decisions": jnp.ones((n, n, 2), dtype=bool),
@@ -266,10 +286,14 @@ class CBAMClubs(Negotiation):
     def action_masks(self, state):
         n, levels = self.num_regions, self.num_action_levels
         masks = self._env.action_masks(state)
-        allowed = self.levels_from(state["minimum_mitigation_rate_all_regions"])
+        mitigation = masks["mitigation_rate"]
+        if self.enforce_mitigation_mask:
+            mitigation = mitigation & self.levels_from(
+                state["minimum_mitigation_rate_all_regions"]
+            )
         return {
             **masks,
-            "mitigation_rate": masks["mitigation_rate"] & allowed,
+            "mitigation_rate": mitigation,
             "proposal": jnp.ones((n, levels), dtype=bool),
             "proposal_decisions": jnp.ones((n, n, 2), dtype=bool),
         }

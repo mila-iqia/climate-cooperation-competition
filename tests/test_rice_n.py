@@ -29,8 +29,10 @@ from rice_n.wrappers import (
     MaxExport,
     Negotiation,
     OptimalMitigation,
+    PLSShield,
     RelativeReward,
     RiceWrapper,
+    mitigation_safety_weights,
 )
 
 KEY = jax.random.PRNGKey(0)
@@ -494,3 +496,97 @@ def test_relative_reward_is_zero_for_the_baseline():
         new_state = env.advance(KEY, state, policy)
         np.testing.assert_allclose(env.rewards(new_state, state), 0, atol=1e-4)
         state = new_state
+
+
+# --- Probabilistic Logic Shield (PLS) ---
+
+
+@pytest.mark.parametrize("mode", ["constant", "graded"])
+def test_pls_safety_weights_null_and_bounds(mode):
+    floor = jnp.array([0.0, 0.5, 0.8])
+    null_w = mitigation_safety_weights(floor, 10, strength=0.0, mode=mode)
+    np.testing.assert_array_equal(null_w, 1.0)
+
+    w = mitigation_safety_weights(floor, 10, strength=0.8, mode=mode)
+    np.testing.assert_array_equal(w[0], 1.0)  # zero floor -> no downweight
+    np.testing.assert_array_equal(w[1, 5:], 1.0)
+    np.testing.assert_array_equal(w[2, 8:], 1.0)
+    assert (w[1, :5] < 1.0).all() and (w[1, :5] > 0.0).all()
+    if mode == "constant":
+        np.testing.assert_allclose(w[1, :5], 0.2, atol=1e-6)
+    else:
+        np.testing.assert_allclose(w[1, 0], 0.2, atol=1e-6)
+        assert (jnp.diff(w[1, :6]) > 0).all()
+
+
+def test_pls_strength_one_constant_matches_hard_mask():
+    hard = BasicClub(Rice(PARAMS), members=(0, 2), mitigation_rate=0.6)
+    soft = PLSShield(
+        BasicClub(
+            Rice(PARAMS),
+            members=(0, 2),
+            mitigation_rate=0.6,
+            enforce_mitigation_mask=False,
+        ),
+        strength=1.0,
+        mode="constant",
+    )
+    _, state = hard.reset(KEY)
+    np.testing.assert_array_equal(
+        soft.action_masks(state)["mitigation_rate"],
+        hard.action_masks(state)["mitigation_rate"].astype(jnp.float32),
+    )
+
+
+def test_pls_basic_club_soft_weights_and_defector_sanction():
+    club = BasicClub(
+        Rice(PARAMS),
+        members=(0, 2),
+        mitigation_rate=0.6,
+        free_trade_among_members=True,
+        enforce_mitigation_mask=False,
+    )
+    env = PLSShield(club, strength=0.8, mode="constant")
+    _, state = env.reset(KEY)
+    masks = env.action_masks(state)
+    # Members (0, 2) get soft 0.2 weights below 0.6; non-member (1) stays 1.0
+    np.testing.assert_allclose(masks["mitigation_rate"][0, :6], 0.2, atol=1e-6)
+    np.testing.assert_allclose(masks["mitigation_rate"][0, 6:], 1.0, atol=1e-6)
+    np.testing.assert_allclose(masks["mitigation_rate"][1], 1.0, atol=1e-6)
+    # At t=0 members are exempt from free-trade tariffs
+    np.testing.assert_array_equal(masks["import_tariff"][0, 2, 0], 1.0)
+    np.testing.assert_array_equal(masks["import_tariff"][0, 2, 1:], 0.0)
+
+    # Region 0 complies (0.6), region 2 defects (0.2)
+    next_state = env.advance(
+        KEY, state, DECISIONS | {"mitigation_rate": jnp.array([0.6, 0.0, 0.2])}
+    )
+    next_masks = env.action_masks(next_state)
+    # Member 0 must now tariff defecting member 2 by at least shortfall 0.4 (level 4)
+    np.testing.assert_array_equal(next_masks["import_tariff"][0, 2, :4], 0.0)
+    np.testing.assert_array_equal(next_masks["import_tariff"][0, 2, 4:], 1.0)
+    # Complying member 0 remains exempt from tariffs by member 2
+    np.testing.assert_array_equal(next_masks["import_tariff"][2, 0, 0], 1.0)
+    np.testing.assert_array_equal(next_masks["import_tariff"][2, 0, 1:], 0.0)
+
+
+def test_pls_with_tariff_ambition_and_action_window():
+    inner = BasicClubTariffAmbition(Rice(PARAMS), enforce_mitigation_mask=False)
+    env = PLSShield(ActionWindow(inner, size=1), strength=0.75, mode="constant")
+    proposals = {"proposal": jnp.array([0.5, 0.5, 0.5])}
+    state = negotiate(inner, proposals, [[1, 0, 0], [0, 0, 0], [0, 0, 0]])
+    # Region 0 agreed to 0.5 while starting at 0.0; window allows levels {0, 1}
+    w = env.action_masks(state)["mitigation_rate"]
+    np.testing.assert_allclose(w[0, :2], 0.25, atol=1e-6)  # in window, below floor
+    np.testing.assert_array_equal(w[0, 2:], 0.0)  # outside window -> hard 0
+    np.testing.assert_allclose(w[1, :2], 1.0, atol=1e-6)  # no floor -> unpenalized
+
+
+def test_pls_validation_errors():
+    with pytest.raises(ValueError, match="discrete actions"):
+        PLSShield(Rice(PARAMS, num_action_levels=None))
+    with pytest.raises(ValueError, match="strength"):
+        PLSShield(Rice(PARAMS), strength=1.5)
+    with pytest.raises(ValueError, match="mode"):
+        PLSShield(Rice(PARAMS), mode="invalid")
+

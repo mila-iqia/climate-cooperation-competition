@@ -21,6 +21,7 @@ from rice_n.params import MRIOData, load_mrio
 from rice_n.wrappers import (
     CBAMClubs,
     CBAMPenalty,
+    PLSShield,
     SectoralCBAMClubs,
     ActionWindow,
     DiffReward,
@@ -403,3 +404,28 @@ def test_load_mrio_groups_sectors_without_rescaling(tmp_path):
     assert data.sectors == ("Metal Products", "Construction", "other")
     np.testing.assert_allclose(data.emissions_intensity, 0.2)
     np.testing.assert_allclose(data.output_shares.sum(axis=1), 1.0)
+
+
+def test_cbam_club_pls_allows_defection_and_sanctions_via_cbam():
+    env = PLSShield(
+        CBAMClubs(
+            make_env(ClubCBAM()), anchors=(EU,), enforce_mitigation_mask=False
+        ),
+        strength=0.8,
+        mode="constant",
+    )
+    accept = jnp.zeros((3, 3), dtype=int).at[2, EU].set(1)  # region 2 joins EU club
+    # Region 2 defects to 0.1 despite club proposal 0.6
+    decisions = decide(mitigation=(0.6, 0.0, 0.1)) | {
+        "proposal": jnp.full(3, 0.6),
+        "proposal_decisions": accept,
+    }
+    state = advance(env, decisions, steps=3)
+    masks = env.action_masks(state)["mitigation_rate"]
+    np.testing.assert_allclose(masks[2, :6], 0.2, atol=1e-6)
+    np.testing.assert_allclose(masks[2, 6:], 1.0, atol=1e-6)
+    np.testing.assert_allclose(masks[1], 1.0, atol=1e-6)
+    # Defecting club member 2 incurs CBAM cost; complying anchor EU does not
+    assert state["cbam_cost_all_regions"][2] > 0
+    assert state["cbam_cost_all_regions"][EU] == 0
+

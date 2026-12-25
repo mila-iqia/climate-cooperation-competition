@@ -24,6 +24,7 @@ from jaxnasium.algorithms.core import Callback
 from rice_n import Rice, components, load_params, wrappers
 from rice_n.params import load_mrio
 from rice_n.experiment import (
+    ShieldedCategoricalLayer,
     play,
     plot_episode,
     plot_trade,
@@ -114,6 +115,9 @@ class Config:
 
     action_levels: int | None = 10  # None: continuous actions
     action_window: int = 1  # 0: no window
+    enforcement: Literal["hard_mask", "pls"] = "hard_mask"
+    pls_strength: float = 0.8  # downweight for below-floor mitigation in [0, 1]
+    pls_mode: Literal["constant", "graded"] = "constant"
     diff_reward: bool = True
     relative_reward: bool = False
 
@@ -126,6 +130,9 @@ class Config:
 
 
 def make_env(config: Config) -> Rice | wrappers.RiceWrapper:
+    if config.enforcement == "pls" and config.action_levels is None:
+        raise ValueError("PLS enforcement requires discrete actions (action_levels != None)")
+    hard_mask = config.enforcement == "hard_mask"
     parts = dict(
         params=load_params(config.params_dir or config.regions),
         damage_fn=DAMAGES[config.damages],
@@ -147,21 +154,31 @@ def make_env(config: Config) -> Rice | wrappers.RiceWrapper:
         env = wrappers.OptimalMitigation(env)
 
     if config.scenario == "basic_club_tariff_ambition":
-        env = wrappers.BasicClubTariffAmbition(env)
+        env = wrappers.BasicClubTariffAmbition(
+            env, enforce_mitigation_mask=hard_mask
+        )
     elif config.scenario == "cbam_club":
         env = wrappers.CBAMClubs(
-            env, anchors=(config.mrio.eu,), proposal_schedule=EU_SCHEDULE
+            env,
+            anchors=(config.mrio.eu,),
+            proposal_schedule=EU_SCHEDULE,
+            enforce_mitigation_mask=hard_mask,
         )
     elif config.negotiation:
-        env = wrappers.Negotiation(env)
+        env = wrappers.Negotiation(env, enforce_mitigation_mask=hard_mask)
 
     if config.action_window and config.action_levels:
         env = wrappers.ActionWindow(env, config.action_window)
 
     if config.scenario == "basic_club":
-        env = wrappers.BasicClub(env)
+        env = wrappers.BasicClub(env, enforce_mitigation_mask=hard_mask)
     if config.scenario == "max_export":
         env = wrappers.MaxExport(env)
+
+    if config.enforcement == "pls":
+        env = wrappers.PLSShield(
+            env, strength=config.pls_strength, mode=config.pls_mode
+        )
 
     if config.diff_reward:
         env = wrappers.DiffReward(env)
@@ -216,7 +233,16 @@ def main(config: Config):
     if config.load_agent:
         agent = RLAgent.load(str(config.load_agent))
     else:
-        ppo = PPO(**vars(config.ppo), callbacks=(Callback(print_returns, 0.05),))
+        actor_kwargs = (
+            {"discrete_output_layer": ShieldedCategoricalLayer}
+            if config.enforcement == "pls"
+            else {}
+        )
+        ppo = PPO(
+            **vars(config.ppo),
+            actor_kwargs=actor_kwargs,
+            callbacks=(Callback(print_returns, 0.05),),
+        )
         agent, returns = jym.precompile(ppo.train, train_key, env)()
         agent.save(str(output / "agent"))
         returns = {region: np.asarray(values) for region, values in returns.items()}

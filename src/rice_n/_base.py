@@ -51,6 +51,10 @@ class RiceBase(jym.Environment):
     ) -> dict:
         """Anything to log."""
 
+    def mitigation_floor(self, state: dict[str, Array]) -> Array:
+        """The minimum mitigation rate each region is committed to, shape [region]."""
+        return jnp.zeros(self.num_regions, dtype=jnp.float32)
+
     def levels_from(self, minimum_rate) -> Array:
         """For action masks: the levels of at least `minimum_rate`, [*minimum_rate.shape, level].
 

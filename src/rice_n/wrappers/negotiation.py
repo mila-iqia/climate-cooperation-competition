@@ -1,3 +1,4 @@
+import equinox as eqx
 import jax
 import jax.numpy as jnp
 
@@ -16,6 +17,8 @@ class Negotiation(RiceWrapper):
 
     Regions always output all actions; the ones that don't belong to the stage are ignored.
     """
+
+    enforce_mitigation_mask: bool = eqx.field(static=True, default=True)
 
     @property
     def episode_length(self) -> int:
@@ -101,15 +104,25 @@ class Negotiation(RiceWrapper):
             ][:, None],
         }
 
+    def mitigation_floor(self, state):
+        return jnp.maximum(
+            self._env.mitigation_floor(state),
+            state["minimum_mitigation_rate_all_regions"],
+        )
+
     def action_masks(self, state):
         n, num_levels = self.num_regions, self.num_action_levels
         masks = self._env.action_masks(state)
         levels = jnp.arange(num_levels)
-        allowed = self.levels_from(state["minimum_mitigation_rate_all_regions"])
+        mitigation = masks["mitigation_rate"]
+        if self.enforce_mitigation_mask:
+            mitigation = mitigation & self.levels_from(
+                state["minimum_mitigation_rate_all_regions"]
+            )
         not_self = ~jnp.eye(n, dtype=bool)[:, :, None] | (levels == 0)
         return {
             **masks,
-            "mitigation_rate": masks["mitigation_rate"] & allowed,
+            "mitigation_rate": mitigation,
             "proposal_ask": not_self,
             "proposal_promise": not_self,
             "proposal_decisions": jnp.ones((n, n, 2), dtype=bool),

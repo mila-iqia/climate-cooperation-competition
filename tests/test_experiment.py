@@ -7,6 +7,7 @@ from pathlib import Path
 
 import equinox as eqx
 import jax
+import jax.numpy as jnp
 import jaxnasium as jym
 import numpy as np
 import pytest
@@ -108,3 +109,66 @@ def test_main(main, tmp_path):
     )
     for name in before:
         np.testing.assert_allclose(after[name], before[name], rtol=1e-5)
+
+
+def test_shielded_categorical_layer_pls_renormalization_and_hard_mask():
+    from jaxnasium.algorithms.core import CategoricalLayer
+
+    space = jym.Discrete(5)
+    base = CategoricalLayer(4, space, key=KEY)
+    shielded = experiment.ShieldedCategoricalLayer(4, space, key=KEY)
+    x = jnp.array([0.3, -0.7, 1.2, 0.5])
+
+    # Binary mask matches stock CategoricalLayer identically
+    binary = jnp.array([0, 0, 1, 1, 1], dtype=jnp.float32)
+    np.testing.assert_allclose(
+        shielded(x, action_mask=binary).probs,
+        base(x, action_mask=binary).probs,
+        atol=1e-6,
+    )
+
+    # Soft PLS weights satisfy exact renormalization: pi_+(a) = w(a) * pi(a) / Z
+    weights = jnp.array([0.0, 0.2, 0.5, 1.0, 1.0], dtype=jnp.float32)
+    base_probs = shielded(x, action_mask=None).probs
+    expected = (weights * base_probs) / jnp.sum(weights * base_probs)
+    np.testing.assert_allclose(
+        shielded(x, action_mask=weights).probs, expected, atol=1e-6
+    )
+
+    # Gradients through zero-weighted actions remain finite (no NaN from log(0))
+    def loss(layer):
+        return -layer(x, action_mask=weights).log_prob(jnp.array(3))
+
+    grads = eqx.filter_grad(loss)(shielded)
+    assert jax.tree.all(jax.tree.map(lambda g: jnp.isfinite(g).all(), grads))
+
+
+def test_main_pls_train_save_and_reload(main, tmp_path):
+    with pytest.raises(ValueError, match="discrete actions"):
+        main.make_env(main.Config(enforcement="pls", action_levels=None))
+
+    ppo = main.PPOSettings(total_timesteps=80, num_envs=2, num_steps=20, num_epochs=1)
+    config = main.Config(
+        scenario="basic_club",
+        enforcement="pls",
+        pls_strength=0.8,
+        pls_mode="graded",
+        ppo=ppo,
+        episodes=1,
+        output_dir=tmp_path / "trained_pls",
+    )
+    main.main(config)
+    (trained,) = config.output_dir.iterdir()
+    assert (trained / "agent").exists()
+
+    reloaded = dataclasses.replace(
+        config, load_agent=trained / "agent", output_dir=tmp_path / "loaded_pls"
+    )
+    main.main(reloaded)
+    (loaded,) = reloaded.output_dir.iterdir()
+    before, after = (
+        experiment.load_episode(run / "episode_0.json") for run in (trained, loaded)
+    )
+    for name in before:
+        np.testing.assert_allclose(after[name], before[name], rtol=1e-5)
+

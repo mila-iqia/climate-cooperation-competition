@@ -34,6 +34,9 @@ class RiceWrapper(RiceBase, Wrapper):
     def action_masks(self, state):
         return self._env.action_masks(state)
 
+    def mitigation_floor(self, state):
+        return self._env.mitigation_floor(state)
+
     def rewards(self, state, prev_state):
         return self._env.rewards(state, prev_state)
 
