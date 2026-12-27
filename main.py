@@ -22,7 +22,9 @@ from jaxnasium.algorithms import PPO, RLAgent
 from jaxnasium.algorithms.core import Callback
 
 from rice_n import Rice, components, load_params, wrappers
+from rice_n.params import load_mrio
 from rice_n.experiment import (
+    ShieldedCategoricalLayer,
     play,
     plot_episode,
     plot_trade,
@@ -30,7 +32,6 @@ from rice_n.experiment import (
     print_returns,
     save_episode,
 )
-from rice_n.extensions import mrio
 
 CARBON = {
     "DICE": components.DiceCarbon,
@@ -76,13 +77,14 @@ class PPOSettings:
 
 @dataclass
 class MRIOSettings:
-    """For the CBAM scenarios. They also need `params_dir`, with the same regions."""
+    """For CBAM scenarios; tables points to an aggregated Eora2 bundle."""
 
-    tables: Path | None = None  # directory with x.txt, Z, Y and Q_S.parquet
-    country_classes: Path | None = None  # csv with the region of every country
+    tables: Path | None = None  # directory containing mrio_bundle.npz
     sectors: Literal["full", "cbam", "cbam-specific", "dirty", "dirty-specific"] = (
         "dirty"
     )
+    emissions_scope: Literal["direct", "embodied"] = "direct"
+    satellite_category: Literal["co2-fossil", "ghg"] = "co2-fossil"
     eu: int = 3  # the region with the border tariff, or that starts the club
     penalty: float = 1.0  # weight of the tariffs in the reward
     persistence: float = 0.55
@@ -113,6 +115,9 @@ class Config:
 
     action_levels: int | None = 10  # None: continuous actions
     action_window: int = 1  # 0: no window
+    enforcement: Literal["hard_mask", "pls"] = "hard_mask"
+    pls_strength: float = 0.8  # downweight for below-floor mitigation in [0, 1]
+    pls_mode: Literal["constant", "graded"] = "constant"
     diff_reward: bool = True
     relative_reward: bool = False
 
@@ -125,6 +130,9 @@ class Config:
 
 
 def make_env(config: Config) -> Rice | wrappers.RiceWrapper:
+    if config.enforcement == "pls" and config.action_levels is None:
+        raise ValueError("PLS enforcement requires discrete actions (action_levels != None)")
+    hard_mask = config.enforcement == "hard_mask"
     parts = dict(
         params=load_params(config.params_dir or config.regions),
         damage_fn=DAMAGES[config.damages],
@@ -146,44 +154,67 @@ def make_env(config: Config) -> Rice | wrappers.RiceWrapper:
         env = wrappers.OptimalMitigation(env)
 
     if config.scenario == "basic_club_tariff_ambition":
-        env = wrappers.BasicClubTariffAmbition(env)
+        env = wrappers.BasicClubTariffAmbition(
+            env, enforce_mitigation_mask=hard_mask
+        )
     elif config.scenario == "cbam_club":
-        env = mrio.CBAMClubs(
-            env, anchors=(config.mrio.eu,), proposal_schedule=EU_SCHEDULE
+        env = wrappers.CBAMClubs(
+            env,
+            anchors=(config.mrio.eu,),
+            proposal_schedule=EU_SCHEDULE,
+            enforce_mitigation_mask=hard_mask,
         )
     elif config.negotiation:
-        env = wrappers.Negotiation(env)
+        env = wrappers.Negotiation(env, enforce_mitigation_mask=hard_mask)
 
     if config.action_window and config.action_levels:
         env = wrappers.ActionWindow(env, config.action_window)
 
     if config.scenario == "basic_club":
-        env = wrappers.BasicClub(env)
+        env = wrappers.BasicClub(env, enforce_mitigation_mask=hard_mask)
     if config.scenario == "max_export":
         env = wrappers.MaxExport(env)
+
+    if config.enforcement == "pls":
+        env = wrappers.PLSShield(
+            env, strength=config.pls_strength, mode=config.pls_mode
+        )
 
     if config.diff_reward:
         env = wrappers.DiffReward(env)
     if config.relative_reward:
         env = wrappers.RelativeReward(env)
     if is_cbam:
-        env = mrio.CBAMPenalty(env, config.mrio.penalty)
+        env = wrappers.CBAMPenalty(env, config.mrio.penalty)
     return env
 
 
 def make_mrio_env(config: Config, parts: dict):
     settings = config.mrio
-    if not (config.params_dir and settings.tables and settings.country_classes):
+    if not (config.params_dir and settings.tables):
         raise SystemExit(
-            "The CBAM scenarios need --params-dir, --mrio.tables and --mrio.country-classes"
+            "The CBAM scenarios need --params-dir and --mrio.tables pointing to an Eora2 bundle"
         )
     club = config.scenario == "cbam_club"
-    env = mrio.RiceMRIO(
-        **parts,
-        data=mrio.load_mrio(settings.tables, settings.country_classes, settings.sectors),
-        cbam=mrio.ClubCBAM() if club else mrio.DifferentialCBAM(settings.eu),
-        persistence=settings.persistence,
-        transition_cost=settings.transition_cost,
+    env = Rice(
+        **{
+            **parts,
+            "abatement_cost_fn": components.TransitionCostAbatement(
+                coefficient=settings.transition_cost
+            ),
+        },
+        trade=components.MRIOTrade(
+            data=load_mrio(
+                settings.tables,
+                sectors=settings.sectors,
+                emissions_scope=settings.emissions_scope,
+                satellite_category=settings.satellite_category,
+            ),
+            cbam=components.ClubCBAM()
+            if club
+            else components.DifferentialCBAM(settings.eu),
+            persistence=settings.persistence,
+        ),
     )
     return wrappers.MitigationSchedule(env, settings.eu, EU_SCHEDULE)
 
@@ -202,7 +233,16 @@ def main(config: Config):
     if config.load_agent:
         agent = RLAgent.load(str(config.load_agent))
     else:
-        ppo = PPO(**vars(config.ppo), callbacks=(Callback(print_returns, 0.05),))
+        actor_kwargs = (
+            {"discrete_output_layer": ShieldedCategoricalLayer}
+            if config.enforcement == "pls"
+            else {}
+        )
+        ppo = PPO(
+            **vars(config.ppo),
+            actor_kwargs=actor_kwargs,
+            callbacks=(Callback(print_returns, 0.05),),
+        )
         agent, returns = jym.precompile(ppo.train, train_key, env)()
         agent.save(str(output / "agent"))
         returns = {region: np.asarray(values) for region, values in returns.items()}

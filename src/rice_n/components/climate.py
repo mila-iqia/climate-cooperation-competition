@@ -57,7 +57,7 @@ class CarbonModel(eqx.Module):
 
 
 class DiceCarbon(CarbonModel):
-    """Three reservoirs with linear diffusion."""
+    """DICE-2016R-style three-reservoir carbon cycle with linear diffusion."""
 
     def step(self, params, state, emissions):
         land_emissions = self.land_emissions(params, state)
@@ -75,7 +75,7 @@ class DiceCarbon(CarbonModel):
 
 
 class FairCarbon(CarbonModel):
-    """Four reservoirs whose time scales are stretched by a state-dependent alpha."""
+    """Four-reservoir FaIR v1.3 carbon cycle with state-dependent time-scale scaling."""
 
     def alpha(self, params: RiceParams, state: dict, share: Array, tau: Array) -> Array:
         return solve_for_alpha(
@@ -92,12 +92,14 @@ class FairCarbon(CarbonModel):
     def next_reservoirs(
         self, reservoirs: Array, share: Array, tau: Array, alpha: Array, total: Array
     ) -> Array:
-        # Five yearly steps, written as a partial geometric series
-        return reservoirs ** jnp.exp(
-            -5 / (alpha * tau)
-        ) + share * total / 5 * GTCO2_PER_YEAR_TO_GTC_PER_STEP * (
-            jnp.exp(-1 / (alpha * tau)) - jnp.exp(-6 / (alpha * tau))
-        ) / (1 - jnp.exp(-1 / (alpha * tau)))
+        # Five yearly steps, written as a partial geometric series.
+        rate = 1.0 / (alpha * tau)
+        decay = jnp.exp(-5.0 * rate)
+        series = jnp.exp(-rate) * jnp.expm1(-5.0 * rate) / jnp.expm1(-rate)
+        return (
+            reservoirs * decay
+            + share * total / 5.0 * GTCO2_PER_YEAR_TO_GTC_PER_STEP * series
+        )
 
     def step(self, params, state, emissions):
         share = jnp.array([params.xM_a0, params.xM_a1, params.xM_a2, params.xM_a3])
@@ -110,7 +112,10 @@ class FairCarbon(CarbonModel):
         # The cumulative emissions lag one step behind
         cumulative = (
             state["global_cumulative_emissions"]
-            + (state["global_emissions"] - state["global_land_emissions"])
+            + (
+                state["global_emissions"]
+                - params.num_regions * state["global_land_emissions"]
+            )
             * GTCO2_PER_YEAR_TO_GTC_PER_STEP
         )
         cumulative_land = (
@@ -151,7 +156,7 @@ class FairCarbon(CarbonModel):
 
 
 class AR5Carbon(FairCarbon):
-    """FaIR without the feedback on the time scales."""
+    """IPCC AR5 impulse-response carbon cycle without state-dependent time-scale feedback."""
 
     def alpha(self, params, state, share, tau):
         return 1.0
@@ -163,13 +168,13 @@ class AR5Carbon(FairCarbon):
 
 
 class DFairCarbon(FairCarbon):
-    """FaIR with emissions spread continuously over the step."""
+    """Continuous-emissions DFaIR carbon cycle with emissions spread over each step."""
 
     def next_reservoirs(self, reservoirs, share, tau, alpha, total):
         return reservoirs * jnp.exp(
             -5 / (tau * alpha)
         ) + share * total / 5 * GTCO2_PER_YEAR_TO_GTC_PER_STEP * tau * alpha * (
-            1 - jnp.exp(-5 / (alpha * tau))
+            -jnp.expm1(-5.0 / (alpha * tau))
         )
 
 
@@ -177,7 +182,7 @@ def solve_for_alpha(prev_alpha, share, tau, irf0, irC, irT, carbon_stock, temper
     """Find the alpha for which the 100-year impulse response matches its target."""
 
     def objective(inverse_alpha, _):
-        response = share * tau * (1 - jnp.exp(-100 * inverse_alpha / tau))
+        response = share * tau * -jnp.expm1(-100.0 * inverse_alpha / tau)
         return jnp.sum(response) - inverse_alpha * (
             irf0 + irC * carbon_stock + irT * temperature
         )
@@ -230,6 +235,8 @@ class TemperatureModel(eqx.Module):
 
 
 class DiceTemperature(TemperatureModel):
+    """DICE-2016R-style two-box temperature response."""
+
     def initial_temperature(self, params):
         return jnp.array([params.xT_AT_0, params.xT_LO_0])
 
@@ -245,6 +252,8 @@ class DiceTemperature(TemperatureModel):
 
 
 class FairTemperature(TemperatureModel):
+    """FaIR two-box temperature response."""
+
     def initial_temperature(self, params):
         return jnp.array([params.xT_AT_0_FaIR, params.xT_LO_0_FaIR])
 
@@ -266,6 +275,8 @@ class FairTemperature(TemperatureModel):
 
 
 class DFairTemperature(TemperatureModel):
+    """DFaIR two-box temperature response with exponential box relaxation."""
+
     def initial_temperature(self, params):
         return jnp.array([params.xT_LO_0 + params.xT_UO_0, params.xT_LO_0])
 
@@ -275,7 +286,7 @@ class DFairTemperature(TemperatureModel):
         equilibrium = jnp.array([params.xT_LO_tq, params.xT_UO_tq])
         boxes = state["global_temperature_boxes"] * jnp.exp(
             -5 / response_time
-        ) + equilibrium * forcing * (1 - jnp.exp(-5 / response_time))
+        ) + equilibrium * forcing * -jnp.expm1(-5.0 / response_time)
         return {
             "global_exogenous_emissions": exogenous,
             "global_temperature_boxes": boxes,

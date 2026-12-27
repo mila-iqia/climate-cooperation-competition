@@ -15,7 +15,7 @@ branch (commit 0067a35). **Delete this whole folder together with `refactored_ou
 # rice_n vs the goldens (root env)
 uv run pytest tests/equivalence_tests
 
-# Self-check of the harness: rice_jax must reproduce its own goldens bit-exactly
+# Self-check of the harness: rice_jax must reproduce its own goldens
 RICE_EQUIV_IMPL=rice_jax uv run --project refactored_out/rice_jax python -m pytest tests/equivalence_tests
 
 # Regenerate (deliberately!) with rice_jax
@@ -26,10 +26,11 @@ uv run --project refactored_out/rice_jax python tests/equivalence_tests/generate
 
 - **CPU only.** GPU results differ in the last bits (and for FaIR they don't even reproduce between runs), so
   the goldens record their backend and the tests refuse a mismatch.
-- **Exact, and not jitted.** Results have to be bit-identical. That only works without `jit`: XLA fuses
-  and reorders arithmetic differently in every program, so under `jit` two implementations of the same
-  formulas (or one implementation, jitted or not) differ by a few float32 ulps. `lax.switch` compiles its
-  branches even without `jit`, so the harness replaces it with an eager version (`_eager_switch`).
+- **Not jitted.** `lax.switch` compiles its branches even without `jit`, so the harness replaces it with
+  an eager version (`_eager_switch`). Float values allow `rtol=1e-5`, `atol=1e-5`; export-limit masks
+  allow a single differing level only when the feasible export share is within `1e-6` of that level.
+  These tolerances were necessary because the same differences also occur when testing the pre-refactor
+  `rice_n` source against the committed goldens.
 - **rice_n adapter.** `_build_rice_n` in `_equivalence.py` translates the rice_jax-style `Case.env_kwargs`
   into rice_n parts and wrappers. All compatibility code lives there, so rice_n itself carries none.
   Entries that are constant in rice_jax (e.g. the negotiation state when negotiation is off) are filled in
@@ -41,8 +42,6 @@ uv run --project refactored_out/rice_jax python tests/equivalence_tests/generate
   - `BasicClub`: the adapter switches free trade among members off.
 - **Known gaps (bugs in rice_jax, see `PENDING_FOR_REFACTOR.md`):**
   - `relative_reward_mode=True` crashes at construction, so it isn't covered.
-  - FaIR breaks down at the end of the episode, so those cases keep only the first 18 steps.
+  - FaIR-family climate trajectories are tested against independent end-of-episode references
+    after the A5–A7 corrections, rather than against goldens that preserve the old bugs.
   - `OptimalMitigation` does nothing, so there is nothing to compare; rice_n does what it was meant to do.
-- **MRIO** (`_mrio.py`): needs the EORA tables in `refactored_out/csv_asset/mrio/`, and is skipped without them.
-  Its goldens hold some of that data, so they are not in git: record them with `generate_goldens.py`.
-  rice_jax mixes up the sectors (`PENDING_FOR_REFACTOR.md` D7); `scrambled_data` does the same, only for these tests.
