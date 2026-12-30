@@ -33,6 +33,7 @@ class MRIOData(eqx.Module):
     sectors: tuple[str, ...] = eqx.field(static=True)
     emissions_scope: str = eqx.field(static=True, default="direct")
     satellite_category: str = eqx.field(static=True, default="co2-fossil")
+    embodied_emissions_intensity: Float[Array, "regions sectors"] | None = None
 
     @property
     def num_sectors(self) -> int:
@@ -44,6 +45,7 @@ def load_mrio(
     sectors: str = "full",
     emissions_scope: Literal["direct", "embodied"] = "direct",
     satellite_category: Literal["co2-fossil", "ghg"] = "co2-fossil",
+    load_embodied: bool = False,
 ) -> MRIOData:
     """Load an Eora2 bundle without rescaling its physical emissions intensities.
 
@@ -65,6 +67,9 @@ def load_mrio(
         key = f"intensity_{emissions_scope}_{satellite_category}"
         if key not in bundle:
             raise ValueError(f"{bundle_path} does not contain {key!r}")
+        embodied_key = f"intensity_embodied_{satellite_category}"
+        if load_embodied and embodied_key not in bundle:
+            raise ValueError(f"{bundle_path} does not contain {embodied_key!r}")
         data = MRIOData(
             output_shares=np.asarray(bundle["output_shares"], dtype=np.float32),
             export_shares=np.asarray(bundle["export_shares"], dtype=np.float32),
@@ -73,6 +78,11 @@ def load_mrio(
             sectors=sectors_in_bundle,
             emissions_scope=emissions_scope,
             satellite_category=satellite_category,
+            embodied_emissions_intensity=(
+                np.asarray(bundle[embodied_key], dtype=np.float32)
+                if load_embodied
+                else None
+            ),
         )
 
     _validate_data(data, bundle_path)
@@ -87,12 +97,22 @@ def _validate_data(data: MRIOData, path: Path) -> None:
         raise ValueError(f"Invalid export_shares shape in {path}")
     if data.emissions_intensity.shape != (n, sector_count):
         raise ValueError(f"Invalid emissions_intensity shape in {path}")
+    if data.embodied_emissions_intensity is not None and (
+        data.embodied_emissions_intensity.shape != (n, sector_count)
+    ):
+        raise ValueError(f"Invalid embodied_emissions_intensity shape in {path}")
     if data.destination_shares.shape != (n, sector_count, n):
         raise ValueError(f"Invalid destination_shares shape in {path}")
     for name in ("output_shares", "export_shares", "destination_shares", "emissions_intensity"):
         values = np.asarray(getattr(data, name))
         if not np.isfinite(values).all():
             raise ValueError(f"{name} contains non-finite values in {path}")
+    if data.embodied_emissions_intensity is not None and not np.isfinite(
+        np.asarray(data.embodied_emissions_intensity)
+    ).all():
+        raise ValueError(
+            f"embodied_emissions_intensity contains non-finite values in {path}"
+        )
     if (np.asarray(data.output_shares) < 0).any():
         raise ValueError(f"output_shares contains negative values in {path}")
 
@@ -117,8 +137,14 @@ def _group_sectors(data: MRIOData, grouping: str) -> MRIOData:
     export_shares = np.asarray(data.export_shares)
     destinations = np.asarray(data.destination_shares)
     intensity = np.asarray(data.emissions_intensity)
+    embodied_intensity = (
+        None
+        if data.embodied_emissions_intensity is None
+        else np.asarray(data.embodied_emissions_intensity)
+    )
     export_volume = output_shares * export_shares
     output_columns, export_columns, destination_columns, intensity_columns = [], [], [], []
+    embodied_intensity_columns = []
 
     for indices in groups.values():
         idx = np.asarray(indices, dtype=int)
@@ -137,6 +163,11 @@ def _group_sectors(data: MRIOData, grouping: str) -> MRIOData:
             no_exports[:, None], output_shares[:, idx], volume
         )
         grouped_intensity = _weighted_average(intensity[:, idx], intensity_weights)
+        if embodied_intensity is not None:
+            grouped_embodied_intensity = _weighted_average(
+                embodied_intensity[:, idx], intensity_weights
+            )
+            embodied_intensity_columns.append(grouped_embodied_intensity)
         output_columns.append(out)
         export_columns.append(exp)
         destination_columns.append(destination)
@@ -150,7 +181,24 @@ def _group_sectors(data: MRIOData, grouping: str) -> MRIOData:
         sectors=tuple(groups),
         emissions_scope=data.emissions_scope,
         satellite_category=data.satellite_category,
+        embodied_emissions_intensity=(
+            None
+            if embodied_intensity is None
+            else np.stack(embodied_intensity_columns, axis=1).astype(np.float32)
+        ),
     )
+
+
+def sector_scope_tiers(sectors: tuple[str, ...]) -> np.ndarray:
+    """Return binary None, Core, Extended Dirty, and All sector-coverage tiers."""
+    tiers = np.zeros((4, len(sectors)), dtype=np.float32)
+    for index, name in enumerate(sectors):
+        is_cbam = name in CBAM_SECTORS or name == "cbam"
+        is_dirty = is_cbam or name in OTHER_DIRTY_SECTORS or name == "dirty"
+        tiers[1, index] = is_cbam
+        tiers[2, index] = is_dirty
+    tiers[3] = 1.0
+    return tiers
 
 
 def _weighted_average(values: np.ndarray, weights: np.ndarray) -> np.ndarray:

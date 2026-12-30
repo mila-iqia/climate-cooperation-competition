@@ -45,13 +45,26 @@ def marginal_abatement_cost(params, mitigation_rate, timestep):
 
 
 def _effective_intensity(params, data, state, mitigation_rate, scale_with_sigma):
+    base_intensity = data.emissions_intensity
+    if (
+        "cbam_emissions_depth" in state
+        and data.embodied_emissions_intensity is not None
+    ):
+        depth = jnp.clip(state["cbam_emissions_depth"], 0.0, 1.0)
+        base_intensity = (
+            (1.0 - depth) * data.emissions_intensity
+            + depth * data.embodied_emissions_intensity
+        )
     sigma_scale = (
         state["intensity_all_regions"] / jnp.maximum(params.xsigma_0, 1e-8)
         if scale_with_sigma
         else 1.0
     )
     remaining = jnp.clip(1.0 - mitigation_rate, 0.0, 1.0)
-    return data.emissions_intensity * (sigma_scale * remaining)[:, None]
+    intensity = base_intensity * (sigma_scale * remaining)[:, None]
+    if "sector_coverage" in state:
+        intensity = intensity * state["sector_coverage"][None, :]
+    return intensity
 
 
 def _outcome(trade_flows, pair_cost):
@@ -142,8 +155,6 @@ class ClubCBAM(CBAM):
             decisions["mitigation_rate"],
             self.scale_intensity_with_sigma,
         )
-        if "sector_coverage" in state:
-            intensity = intensity * state["sector_coverage"][None, :]
         rates = gaps * state["cbam_tariff_rate"] / 1000.0
         club_pair_cost = jnp.einsum(
             "eis,es,ce->cie", trade_flows, intensity, rates
@@ -199,6 +210,11 @@ class MRIOTrade(TradeModel):
     transfers_for_abatement: bool = eqx.field(static=True, default=False)
     importer_keeps_revenue: bool = eqx.field(static=True, default=True)
     pay_for_trade: bool = eqx.field(static=True, default=False)
+    trade_demand_elasticity: float | None = eqx.field(static=True, default=None)
+    diversion_cost_coef: float = eqx.field(static=True, default=0.0)
+    mrv_cost_coef: float = eqx.field(static=True, default=0.0)
+    mrv_scope_multiplier: float = eqx.field(static=True, default=2.0)
+    mrv_depth_multiplier: float = eqx.field(static=True, default=3.0)
 
     def __check_init__(self):
         if self.num_regions <= 1:
@@ -209,6 +225,23 @@ class MRIOTrade(TradeModel):
             raise ValueError("persistence must be between 0 and 1")
         if isinstance(self.cbam, ClubCBAM) and self.welfare_loss_per_unit_tariff:
             raise ValueError("Use CBAMPenalty with clubs, not a welfare loss")
+        if self.trade_demand_elasticity is not None:
+            if self.trade_demand_elasticity <= 1.0:
+                raise ValueError(
+                    "trade_demand_elasticity must be greater than 1"
+                )
+            if not self.pay_for_trade:
+                raise ValueError(
+                    "trade_demand_elasticity requires pay_for_trade=True"
+                )
+        if self.diversion_cost_coef < 0.0:
+            raise ValueError("diversion_cost_coef must be non-negative")
+        if self.mrv_cost_coef < 0.0:
+            raise ValueError("mrv_cost_coef must be non-negative")
+        if self.mrv_scope_multiplier < 0.0:
+            raise ValueError("mrv_scope_multiplier must be non-negative")
+        if self.mrv_depth_multiplier < 0.0:
+            raise ValueError("mrv_depth_multiplier must be non-negative")
 
     @property
     def num_regions(self) -> int:
@@ -238,6 +271,9 @@ class MRIOTrade(TradeModel):
             "cbam_revenue": zeros,
             "transfer_received": zeros,
             "trade_income_all_regions": zeros,
+            "trade_prices": jnp.ones((n, n, sectors)),
+            "diversion_cost_all_regions": zeros,
+            "mrv_cost_all_regions": zeros,
         }
 
     def action_masks(self, params, state, num_levels):
@@ -258,6 +294,82 @@ class MRIOTrade(TradeModel):
         no_self_trade = ~jnp.eye(self.num_regions, dtype=bool)[:, None, :]
         logits = jnp.where(no_self_trade, jnp.log(anchor + 1e-10) + delta, -1e9)
         return jax.nn.softmax(logits, axis=2)
+
+    def destination_prices(self, destinations):
+        """Reduced-form inverse demand relative to baseline destination shares.
+
+        The elasticity is a sensitivity parameter informed by trade-elasticity
+        evidence, not an Eora-estimated destination-demand elasticity. This does
+        not solve an Armington import-demand equilibrium.
+        """
+        if self.trade_demand_elasticity is None:
+            return jnp.ones(
+                (self.num_regions, self.num_regions, self.data.num_sectors)
+            )
+        # [LITERATURE NEEDED: destination-specific inverse-demand form for EITE goods]
+        base = jnp.asarray(self.data.destination_shares)
+        # A small baseline floor keeps newly opened destinations finite.
+        ratio = jnp.maximum(destinations, 1e-8) / jnp.maximum(base, 1e-8)
+        prices = jnp.power(ratio, -1.0 / self.trade_demand_elasticity)
+        return prices.transpose(0, 2, 1)
+
+    def diversion_cost(self, state, exports, destinations):
+        """Sensitivity-only quadratic resource cost of changing destination shares.
+
+        The functional form is a proposed reduced-form adaptation, not a calibrated
+        estimate of aggregate EITE switching costs.
+        """
+        if self.diversion_cost_coef == 0.0:
+            return jnp.zeros(self.num_regions)
+        # [LITERATURE NEEDED: aggregate EITE bilateral share-adjustment cost]
+        change = destinations - state["dest_alloc_current"]
+        return (
+            0.5
+            * self.diversion_cost_coef
+            * (exports * jnp.square(change).sum(axis=2)).sum(axis=1)
+        )
+
+    def mrv_cost(self, state, cbam, trade_flows):
+        """MRV and border-compliance cost scaled to covered import value.
+
+        Functional form:
+            c0 * (1 + alpha * s^2) * (1 + beta * d^2) * sum_{j, k in covered} M_{j,r,k}
+
+        Literature anchors:
+        - Low (Pure MRV: c0=0.004, alpha=1.0, beta=2.0): European Commission
+          SWD(2025) 87 §2.3.1 (post-Omnibus actual-data importer cost 0.55–0.82%
+          of covered imports; 2.5–6.6x actual-vs-default multiplier).
+        - Central (MRV + RoO/customs friction: c0=0.008, alpha=2.0, beta=3.0):
+          SWD(2025) 87 + Cadot & de Melo (2007) / Cadot et al. (2017) (3.4–5%
+          average RoO ad-valorem equivalent rising for multi-tier manufacturing);
+          Böhringer et al. (2022); Bellora & Fontagné (2023).
+        - High (Total NTB friction: c0=0.015, alpha=2.5, beta=4.0): World Bank
+          AFTA value-added compliance thresholds (10–25% AVE).
+        """
+        if self.mrv_cost_coef == 0.0:
+            return jnp.zeros(self.num_regions)
+        coverage = state.get(
+            "sector_coverage", jnp.ones(self.data.num_sectors)
+        )
+        depth = jnp.clip(
+            state.get("cbam_emissions_depth", jnp.asarray(0.0)), 0.0, 1.0
+        )
+        scope_frac = coverage.mean()
+        ave_rate = (
+            self.mrv_cost_coef
+            * (1.0 + self.mrv_scope_multiplier * jnp.square(scope_frac))
+            * (1.0 + self.mrv_depth_multiplier * jnp.square(depth))
+        )
+        covered_imports = (trade_flows * coverage[None, None, :]).sum(
+            axis=(0, 2)
+        )
+        if hasattr(self.cbam, "importer"):
+            is_importer = (
+                jnp.arange(self.num_regions) == self.cbam.importer
+            ) & (state["cbam_tariff_rate"] > 0.0)
+        else:
+            is_importer = cbam.revenue > 0.0
+        return jnp.where(is_importer, ave_rate * covered_imports, 0.0)
 
     def _transfers_and_income(
         self, params, decisions, cbam, gross_output, abatement_cost
@@ -303,13 +415,27 @@ class MRIOTrade(TradeModel):
         scale = jnp.minimum(1.0, available / (export_total + 1e-8))
         exports = exports * scale[:, None]
         trade_flows = (exports[:, :, None] * destinations).transpose(0, 2, 1)
+        prices = self.destination_prices(destinations)
+        diversion_cost = self.diversion_cost(state, exports, destinations)
+        if self.pay_for_trade:
+            valued_flows = prices * trade_flows
+            # Importers cannot spend more on imports than available domestic resources.
+            import_scale = jnp.minimum(
+                1.0, available / (valued_flows.sum(axis=(0, 2)) + 1e-8)
+            )
+            trade_flows = trade_flows * import_scale[None, :, None]
+            valued_flows = valued_flows * import_scale[None, :, None]
         imports = trade_flows.sum(axis=2).T
         cbam = self.cbam(params, self.data, state, decisions, trade_flows)
+        mrv_cost = self.mrv_cost(state, cbam, trade_flows)
         transfers, income = self._transfers_and_income(
             params, decisions, cbam, gross_output, abatement_cost
         )
         if self.pay_for_trade:
-            income += imports.sum(axis=0) - imports.sum(axis=1)
+            export_revenue = valued_flows.sum(axis=(1, 2))
+            import_expenditure = valued_flows.sum(axis=(0, 2))
+            income = income + export_revenue - import_expenditure
+        income = income - diversion_cost - mrv_cost
 
         welfare_multiplier = jnp.clip(
             1.0
@@ -335,6 +461,9 @@ class MRIOTrade(TradeModel):
                 "cbam_revenue": cbam.revenue,
                 "transfer_received": transfers,
                 "trade_income_all_regions": income,
+                "trade_prices": prices,
+                "diversion_cost_all_regions": diversion_cost,
+                "mrv_cost_all_regions": mrv_cost,
             },
         )
 
@@ -347,6 +476,12 @@ class MRIOTrade(TradeModel):
             "transfer_received": state["transfer_received"],
             "trade_income_all_regions": state["trade_income_all_regions"],
         }
+        if self.diversion_cost_coef > 0.0:
+            local["diversion_cost_all_regions"] = state[
+                "diversion_cost_all_regions"
+            ]
+        if self.mrv_cost_coef > 0.0:
+            local["mrv_cost_all_regions"] = state["mrv_cost_all_regions"]
         shared = {
             "cbam_revenue": state["cbam_revenue"],
             "cbam_tariff_rate": state["cbam_tariff_rate"],

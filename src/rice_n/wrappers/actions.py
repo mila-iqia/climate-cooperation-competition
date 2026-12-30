@@ -6,6 +6,7 @@ import jax.numpy as jnp
 import numpy as np
 from jaxtyping import Array
 
+from .._base import Action
 from ._base import RiceWrapper
 
 
@@ -98,6 +99,123 @@ class RandomCBAMRate(RiceWrapper):
         rates = jnp.asarray(self.rates)
         index = jax.random.randint(rate_key, (), 0, len(self.rates))
         return {**state, "cbam_tariff_rate": rates[index]}
+
+
+class EndogenousCBAMDesign(RiceWrapper):
+    """Let one region choose the CBAM sector scope and emissions depth."""
+
+    eu_region: int = eqx.field(static=True)
+    scope_masks: tuple[tuple[float, ...], ...] = eqx.field(static=True)
+    depth_levels: tuple[float, ...] = eqx.field(
+        static=True, default=(0.0, 0.5, 1.0)
+    )
+    # [LITERATURE NEEDED: normative calibration of a global-emissions reward weight]
+    climate_weight: float = eqx.field(static=True, default=0.0)
+
+    def __check_init__(self):
+        if not 0 <= self.eu_region < self.num_regions:
+            raise ValueError("eu_region must identify a region in the wrapped environment")
+        if not hasattr(self._env.trade, "data"):
+            raise ValueError("EndogenousCBAMDesign requires MRIOTrade")
+        if len(self.scope_masks) < 2 or any(
+            len(mask) == 0 or len(mask) != len(self.scope_masks[0])
+            for mask in self.scope_masks
+        ):
+            raise ValueError("scope_masks must contain Core and non-empty equal-width rows")
+        if len(self.scope_masks[0]) != self._env.trade.data.num_sectors:
+            raise ValueError(
+                "scope_masks width must match trade.data.num_sectors"
+            )
+        if not self.depth_levels or any(
+            not 0.0 <= depth <= 1.0 for depth in self.depth_levels
+        ):
+            raise ValueError("depth_levels must be non-empty and between 0 and 1")
+        if self.climate_weight < 0.0:
+            raise ValueError("climate_weight must be non-negative")
+
+    def actions(self):
+        return {
+            **self._env.actions(),
+            "cbam_scope": Action(num_choices=len(self.scope_masks)),
+            "cbam_depth": Action(num_choices=len(self.depth_levels)),
+        }
+
+    def action_masks(self, state):
+        masks = self._env.action_masks(state)
+        scope_mask = jnp.broadcast_to(
+            (jnp.arange(len(self.scope_masks)) == 0)[None, :],
+            (self.num_regions, len(self.scope_masks)),
+        )
+        depth_mask = jnp.broadcast_to(
+            (jnp.arange(len(self.depth_levels)) == 0)[None, :],
+            (self.num_regions, len(self.depth_levels)),
+        )
+        return {
+            **masks,
+            "cbam_scope": scope_mask.at[self.eu_region].set(True),
+            "cbam_depth": depth_mask.at[self.eu_region].set(True),
+        }
+
+    def initial_state(self, key):
+        state = self._env.initial_state(key)
+        return {
+            **state,
+            "sector_coverage": jnp.asarray(self.scope_masks[1], dtype=jnp.float32),
+            "cbam_emissions_depth": jnp.asarray(
+                self.depth_levels[0], dtype=jnp.float32
+            ),
+            "cbam_scope_choice": jnp.asarray(1, dtype=jnp.int32),
+            "cbam_depth_choice": jnp.asarray(0, dtype=jnp.int32),
+        }
+
+    def transition(self, key, state, decisions):
+        scope_idx = decisions["cbam_scope"][self.eu_region]
+        depth_idx = decisions["cbam_depth"][self.eu_region]
+        scopes = jnp.asarray(self.scope_masks, dtype=jnp.float32)
+        depths = jnp.asarray(self.depth_levels, dtype=jnp.float32)
+        state = {
+            **state,
+            "sector_coverage": scopes[scope_idx],
+            "cbam_emissions_depth": depths[depth_idx],
+            "cbam_scope_choice": scope_idx,
+            "cbam_depth_choice": depth_idx,
+        }
+        inner_decisions = {
+            k: v
+            for k, v in decisions.items()
+            if k not in ("cbam_scope", "cbam_depth")
+        }
+        return self._env.transition(key, state, inner_decisions)
+
+    def features(self, state):
+        n = self.num_regions
+        return {
+            **self._env.features(state),
+            "sector_coverage": jnp.tile(
+                state["sector_coverage"].reshape(1, -1), (n, 1)
+            ),
+            "cbam_emissions_depth": jnp.tile(
+                state["cbam_emissions_depth"].reshape(1, 1), (n, 1)
+            ),
+        }
+
+    def rewards(self, state, prev_state):
+        rewards = self._env.rewards(state, prev_state)
+        if self.climate_weight == 0.0:
+            return rewards
+        # Compute realized step emissions directly so DiceCarbon (which does not
+        # update state["global_emissions"]) and FairCarbon behave identically.
+        industrial = jnp.sum(
+            prev_state["intensity_all_regions"]
+            * (1.0 - state["mitigation_rates_all_regions"])
+            * state["production_all_regions"]
+        )
+        global_emissions = (
+            industrial + self.num_regions * state["global_land_emissions"]
+        )
+        return rewards.at[self.eu_region].add(
+            -self.climate_weight * global_emissions
+        )
 
 
 class ActionWindow(RiceWrapper):

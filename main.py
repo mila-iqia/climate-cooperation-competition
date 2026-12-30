@@ -89,6 +89,9 @@ class MRIOSettings:
     penalty: float = 1.0  # weight of the tariffs in the reward
     persistence: float = 0.55
     transition_cost: float = 10.0
+    pay_for_trade: bool = False
+    trade_demand_elasticity: float | None = None
+    diversion_cost_coef: float = 0.0
 
 
 @dataclass
@@ -214,6 +217,9 @@ def make_mrio_env(config: Config, parts: dict):
             if club
             else components.DifferentialCBAM(settings.eu),
             persistence=settings.persistence,
+            pay_for_trade=settings.pay_for_trade,
+            trade_demand_elasticity=settings.trade_demand_elasticity,
+            diversion_cost_coef=settings.diversion_cost_coef,
         ),
     )
     return wrappers.MitigationSchedule(env, settings.eu, EU_SCHEDULE)

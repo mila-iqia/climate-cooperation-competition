@@ -1,5 +1,6 @@
 from ._base import RiceWrapper as RiceWrapper
 from .actions import ActionWindow as ActionWindow
+from .actions import EndogenousCBAMDesign as EndogenousCBAMDesign
 from .actions import FixedActions as FixedActions
 from .actions import MaxExport as MaxExport
 from .actions import MitigationSchedule as MitigationSchedule

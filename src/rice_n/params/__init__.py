@@ -195,3 +195,4 @@ def load_params(regions: int | str | Path = 3) -> RiceParams:
 
 from .mrio import MRIOData as MRIOData
 from .mrio import load_mrio as load_mrio
+from .mrio import sector_scope_tiers as sector_scope_tiers
