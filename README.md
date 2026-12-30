@@ -65,6 +65,10 @@ Where to put something new:
 
 `make_env` in `main.py` puts everything together, so add your own scenario there.
 
+For a step-by-step walkthrough on writing your own wrapper (building a 3-step opt-in
+negotiation protocol), see [docs/tutorials/custom_negotiation.md](docs/tutorials/custom_negotiation.md)
+or the interactive notebook [docs/tutorials/custom_negotiation.ipynb](docs/tutorials/custom_negotiation.ipynb).
+
 ## MRIO and CBAM
 
 MRIO sectoral trade and CBAM compose with `Rice` as a trade component. Your Eora2 bundle
